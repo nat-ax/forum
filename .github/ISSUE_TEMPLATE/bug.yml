@@ -2,6 +2,8 @@ name: Bug Report
 description: Report a defect or unexpected behavior
 title: "[BUG]: "
 labels: ["bug"]
+projects: ["basket-of-kittens/2"]
+type: bug
 body:
   - type: textarea
     id: summary
