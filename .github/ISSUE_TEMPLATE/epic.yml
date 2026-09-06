@@ -1,0 +1,53 @@
+name: Epic
+description: High-level feature module containing sub-tasks and requirements
+title: "[EPIC]: "
+labels: ["epic"]
+projects: ["nat-ax/2"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template to define a high-level feature. Break it down into sub-tasks.
+
+  - type: textarea
+    id: overview
+    attributes:
+      label: Epic Overview
+      description: Provide high-level overview of this epic and why it is needed.
+      placeholder: "e.g., Implement post and comment like/dislike reaction system with live counts and mutual exclusivity..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: project_quotes
+    attributes:
+      label: Project Description
+      description: Paste relevant quotes or requirements from the project description.
+      placeholder: |
+        > - Allow registered users to like or dislike posts and comments.
+        > - Display the number of likes and dislikes to all users.
+    validations:
+      required: true
+
+  - type: textarea
+    id: review_quotes
+    attributes:
+      label: Review Questions
+      description: Paste related review questions.
+      placeholder: |
+        > - The number of likes and dislikes is displayed and updated correctly.
+        > - Posts cannot be liked and disliked simultaneously.
+    validations:
+      required: true
+
+  - type: textarea
+    id: tasks
+    attributes:
+      label: Tasks & Breakdown
+      description: List of tasks implementing this epic.
+      placeholder: |
+        - [ ] Implement Create Post
+        - [ ] Implement Comment System
+        - [ ] Implement like/dislike reaction system
+    validations:
+      required: false
