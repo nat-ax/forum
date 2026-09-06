@@ -1,0 +1,14 @@
+name: Task
+description: Feature part or technical component to implement
+title: "[TASK]: "
+labels: ["task"]
+projects: ["nat-ax/2"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Task Objective
+      description: Detailed description of the specific part or component to implement.
+      placeholder: "e.g., Create Post feature requirements: ..."
+    validations:
+      required: true
