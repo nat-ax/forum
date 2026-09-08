@@ -11,4 +11,4 @@ body:
       description: Detailed description of the specific part or component to implement.
       placeholder: "e.g., Create Post feature requirements: ..."
     validations:
-      required: true
+      required: false

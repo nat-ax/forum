@@ -39,15 +39,3 @@ body:
         > - Posts cannot be liked and disliked simultaneously.
     validations:
       required: true
-
-  - type: textarea
-    id: tasks
-    attributes:
-      label: Tasks & Breakdown
-      description: List of tasks implementing this epic.
-      placeholder: |
-        - [ ] Implement Create Post
-        - [ ] Implement Comment System
-        - [ ] Implement like/dislike reaction system
-    validations:
-      required: false
