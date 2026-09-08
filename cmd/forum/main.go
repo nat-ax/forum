@@ -1,7 +1,9 @@
 package main
 
-import "fmt"
+import (
+	"forum/internal/config"
+)
 
 func main() {
-	fmt.Println("Hello, Literary Lions!")
+	_ = config.Load()
 }
