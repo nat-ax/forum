@@ -34,7 +34,10 @@ func Connect(dbPath string) (*sql.DB, error) {
 		return nil, err
 	}
 
-	// TODO: add Migration
+	if err := Migrate(db); err != nil {
+		db.Close()
+		return nil, err
+	}
 
 	return db, nil
 }
