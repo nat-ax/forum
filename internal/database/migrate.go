@@ -15,7 +15,7 @@ var migrationsFS embed.FS
 
 // Migrate runs all pending database migrations.
 // Run the migrations in order and use transactions
-// when running the migrations. 
+// when running the migrations.
 func Migrate(db *sql.DB) error {
 
 	tx, err := db.BeginTx(context.Background(), nil)
