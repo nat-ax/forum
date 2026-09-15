@@ -11,7 +11,7 @@ type HomeView struct {
 	*service.HomeData
 }
 
-func (h *Handler) Home(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) HandleHome(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/" {
 		http.NotFound(w, r)
 		return

@@ -8,7 +8,7 @@ import (
 func Router(h *handler.Handler) http.Handler {
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("GET /", h.Home)
+	mux.HandleFunc("GET /", h.HandleHome)
 
 	return mux
 }
