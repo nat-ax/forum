@@ -3,15 +3,22 @@ package server
 import (
 	"database/sql"
 	"forum/internal/config"
+	"forum/internal/handler"
+	"forum/internal/repository"
+	"forum/internal/service"
 	"log"
 	"net/http"
 	"time"
 )
 
 func Run(cfg *config.Config, db *sql.DB) error {
+	repo := repository.NewRepository(db)
+	svc := service.NewService(repo)
+	handlers := handler.NewHandler(svc)
+
 	server := &http.Server{
 		Addr:              ":" + cfg.Port,
-		Handler:           Router(),
+		Handler:           Router(handlers),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      10 * time.Second,
