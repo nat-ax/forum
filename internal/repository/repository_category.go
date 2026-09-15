@@ -1,6 +1,8 @@
 package repository
 
 import (
+	"database/sql"
+	"errors"
 	"fmt"
 	"forum/internal/model"
 )
@@ -33,4 +35,23 @@ func (r *Repository) GetAllCategories() ([]model.Category, error) {
 	}
 
 	return categories, nil
+}
+
+// GetCategoryByID retrieves a single category by its id.
+// It returns ErrNotFound if no category with the specified ID exists,
+// or ErrDatabase wrapped with the underlying error if the query fails.
+func (r *Repository) GetCategoryByID(id int) (*model.Category, error) {
+	query := `SELECT id, name FROM categories WHERE id = ?`
+	var category model.Category
+
+	err := r.db.QueryRow(query, id).Scan(&category.ID, &category.Name)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, ErrNotFound
+		}
+
+		return nil, fmt.Errorf("%w: %w", ErrDatabase, err)
+	}
+
+	return &category, nil
 }
