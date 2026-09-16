@@ -9,20 +9,21 @@ import (
 	"forum/internal/config"
 	"forum/internal/repository"
 	"forum/internal/service"
-	"forum/internal/handlers"
+	"forum/internal/handler"
 )
 
 func Run(cfg *config.Config, db *sql.DB) error {
 
+	repo := repository.NewRepository(db)
 	postRepo := repository.NewPostRepository(db)
 
-	postService := service.NewPostService(postRepo)
-
-	h := handlers.NewHandler(postService)
+	svc := service.NewService(repo)
+	postSvc := service.NewPostService(postRepo)
+	handlers := handler.NewHandler(svc, postSvc)
 
 	server := &http.Server{
 		Addr:              ":" + cfg.Port,
-		Handler:           Router(h),
+		Handler:           Router(handlers),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      10 * time.Second,
