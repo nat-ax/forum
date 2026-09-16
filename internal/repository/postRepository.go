@@ -100,8 +100,48 @@ func(r *PostRepository) GetPostByID(ctx context.Context, id int) (model.Post, er
 
 }
 
-func(r *PostRepository) GetAllPosts(ctx context.Context) {
+func(r *PostRepository) GetAllPosts(ctx context.Context) ([]model.Post, error) {
 
+	tx, err := r.db.BeginTx(ctx, nil) 
+	if err != nil {
+		return nil, err
+	}
+
+	defer tx.Rollback()
+
+	rows, err := tx.QueryContext(
+	ctx, 
+	`SELECT id, title, sub_title, text, likes, created_at
+	FROM posts
+	`,
+	) 
+
+	if err != nil {
+	return nil, err
+	}
+
+	var posts []model.Post
+
+	for rows.Next() {
+		var post model.Post	
+
+		err := rows.Scan(
+		&post.ID,
+		&post.Title,
+		&post.SubTitle,
+		&post.Text,
+		&post.Likes,
+		&post.CreatedAt,
+		)
+
+		if err != nil {
+			return nil, err
+		}
+
+		posts = append(posts, post)
+	}
+
+	return posts, nil
 }
 
 func(r *PostRepository) PatchPost(ctx context.Context) {

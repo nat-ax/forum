@@ -12,6 +12,7 @@ func Router(h *handler.Handler) http.Handler {
 
 	mux.HandleFunc("POST /post", h.HandleCreatePost)
 	mux.HandleFunc("GET /post/{id}", h.HandleGetPostByID)
+	mux.HandleFunc("GET /post", h.HandleGetAllPosts)
 
 	return mux
 }

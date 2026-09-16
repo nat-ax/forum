@@ -46,8 +46,15 @@ func(h *Handler) HandleGetPostByID(w http.ResponseWriter, r *http.Request) {
 	
 }
 
-func(h *Handler) handleGetPosts(w http.ResponseWriter, r *http.Request) {
+func(h *Handler) HandleGetAllPosts(w http.ResponseWriter, r *http.Request) {
 	
+	posts, err := h.postService.GetAllPosts(r.Context())
+	if err != nil {
+
+	}
+
+	json.NewEncoder(w).Encode(posts)
+
 }
 
 func(h *Handler) handlePatchPost(w http.ResponseWriter, r *http.Request) {

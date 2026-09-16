@@ -37,3 +37,13 @@ func(s *PostService) GetPostByID(ctx context.Context, id int) (model.Post, error
 
 	return post, nil
 }
+
+func(s *PostService) GetAllPosts(ctx context.Context) ([]model.Post, error) {
+
+	posts, err := s.repo.GetAllPosts(ctx) 
+	if err != nil {
+		return nil, err
+	}
+	
+	return posts, nil
+}
