@@ -7,9 +7,9 @@ import (
 	"time"
 
 	"forum/internal/config"
+	"forum/internal/handler"
 	"forum/internal/repository"
 	"forum/internal/service"
-	"forum/internal/handler"
 )
 
 func Run(cfg *config.Config, db *sql.DB) error {

@@ -1,23 +1,22 @@
-package handler 
+package handler
 
 import (
-	"net/http"
 	"encoding/json"
-	"strconv"
 	"fmt"
+	"net/http"
+	"strconv"
 
 	"forum/internal/model"
 )
 
+func (h *Handler) HandleCreatePost(w http.ResponseWriter, r *http.Request) {
 
-func(h *Handler) HandleCreatePost(w http.ResponseWriter, r *http.Request) {
-	
 	var req model.PostReq
 
 	decoder := json.NewDecoder(r.Body)
 	if err := decoder.Decode(&req); err != nil {
 		// TODO: implement error
-		return 
+		return
 	}
 
 	newPost, err := h.postService.CreatePost(r.Context(), req)
@@ -29,7 +28,7 @@ func(h *Handler) HandleCreatePost(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(newPost)
 }
 
-func(h *Handler) HandleGetPostByID(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) HandleGetPostByID(w http.ResponseWriter, r *http.Request) {
 
 	query := r.PathValue("id")
 	id, err := strconv.Atoi(query)
@@ -38,7 +37,7 @@ func(h *Handler) HandleGetPostByID(w http.ResponseWriter, r *http.Request) {
 		// TODO: implement error
 		return
 	}
-	
+
 	post, err := h.postService.GetPostByID(r.Context(), id)
 	if err != nil {
 		fmt.Println(err)
@@ -47,11 +46,11 @@ func(h *Handler) HandleGetPostByID(w http.ResponseWriter, r *http.Request) {
 	}
 
 	json.NewEncoder(w).Encode(post)
-	
+
 }
 
-func(h *Handler) HandleGetAllPosts(w http.ResponseWriter, r *http.Request) {
-	
+func (h *Handler) HandleGetAllPosts(w http.ResponseWriter, r *http.Request) {
+
 	posts, err := h.postService.GetAllPosts(r.Context())
 	if err != nil {
 		// TODO: implement error
@@ -62,14 +61,14 @@ func(h *Handler) HandleGetAllPosts(w http.ResponseWriter, r *http.Request) {
 
 }
 
-func(h *Handler) HandlePatchPost(w http.ResponseWriter, r *http.Request) {
-	
+func (h *Handler) HandlePatchPost(w http.ResponseWriter, r *http.Request) {
+
 	query := r.PathValue("id")
 	id, err := strconv.Atoi(query)
 	if err != nil || id < 1 {
 
 		// TODO: implement error
-		return 
+		return
 	}
 
 	var req model.PostPatchReq
@@ -82,12 +81,12 @@ func(h *Handler) HandlePatchPost(w http.ResponseWriter, r *http.Request) {
 	}
 
 	json.NewEncoder(w).Encode(post)
-	
+
 }
 
-func(h *Handler) HandleDeletePost(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) HandleDeletePost(w http.ResponseWriter, r *http.Request) {
 
-	query := r.PathValue("id") 
+	query := r.PathValue("id")
 	id, err := strconv.Atoi(query)
 	if err != nil || id < 1 {
 		// TODO: implement error
@@ -100,6 +99,5 @@ func(h *Handler) HandleDeletePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	json.NewEncoder(w).Encode(title)	
+	json.NewEncoder(w).Encode(title)
 }
-

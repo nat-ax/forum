@@ -7,15 +7,15 @@ import (
 )
 
 type Handler struct {
-	service  	*service.Service
+	service     *service.Service
 	postService *service.PostService
-	template 	map[string]*template.Template
+	template    map[string]*template.Template
 }
 
 func NewHandler(
 	s *service.Service,
 	postSvc *service.PostService,
-	) *Handler {
+) *Handler {
 	templateNames := []string{"home", "error500"} // TODO: add template names here, except base template "layout"
 
 	tmpl := make(map[string]*template.Template)
@@ -32,8 +32,8 @@ func NewHandler(
 	}
 
 	return &Handler{
-		service:  s,
+		service:     s,
 		postService: postSvc,
-		template: tmpl,
+		template:    tmpl,
 	}
 }

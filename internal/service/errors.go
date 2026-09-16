@@ -7,5 +7,5 @@ var (
 	ErrInvalidInput = errors.New("invalid input")
 	ErrUnauthorized = errors.New("unauthorized")
 	ErrForbidden    = errors.New("forbidden")
-	ErrNotFound		= errors.New("Not found")
+	ErrNotFound     = errors.New("Not found")
 )

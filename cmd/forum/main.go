@@ -16,7 +16,6 @@ func main() {
 	}
 	defer db.Close()
 
-
 	if err = server.Run(cfg, db); err != nil {
 		log.Fatal("Error: failed to run server: ", err)
 	}
