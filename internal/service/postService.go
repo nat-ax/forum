@@ -18,12 +18,22 @@ func NewPostService(repo *repository.PostRepository) *PostService {
 	}
 }
 
-func(service *PostService) CreatePost(ctx context.Context, req model.PostReq) (model.Post, error) {
+func(s *PostService) CreatePost(ctx context.Context, req model.PostReq) (model.Post, error) {
 
-	newPost, err := service.repo.CreatePost(ctx, req)
+	newPost, err := s.repo.CreatePost(ctx, req)
 	if err != nil {
 		return model.Post{}, err
 	}
 
 	return newPost, nil
+}
+
+func(s *PostService) GetPostByID(ctx context.Context, id int) (model.Post, error) {
+
+	post, err := s.repo.GetPostByID(ctx, id)
+	if err != nil {
+		return model.Post{}, err
+	}
+
+	return post, nil
 }

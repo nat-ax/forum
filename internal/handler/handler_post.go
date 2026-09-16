@@ -3,6 +3,8 @@ package handler
 import (
 	"net/http"
 	"encoding/json"
+	"strconv"
+	"fmt"
 
 	"forum/internal/model"
 )
@@ -25,7 +27,22 @@ func(h *Handler) HandleCreatePost(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(newPost)
 }
 
-func(h *Handler) handleGetPostByID(w http.ResponseWriter, r *http.Request) {
+func(h *Handler) HandleGetPostByID(w http.ResponseWriter, r *http.Request) {
+
+	query := r.PathValue("id")
+	id, err := strconv.Atoi(query)
+	if err != nil || id < 1 {
+		fmt.Println(err)
+		// TODO: implement error
+	}
+	
+	post, err := h.postService.GetPostByID(r.Context(), id)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+
+	json.NewEncoder(w).Encode(post)
 	
 }
 
