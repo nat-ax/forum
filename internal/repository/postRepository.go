@@ -31,13 +31,13 @@ func (r *PostRepository) CreatePost(ctx context.Context, req model.PostReq) (mod
 	// TODO: Create a link between the user and the post
 	row := tx.QueryRowContext(
 		ctx,
-		`INSERT INTO posts (title, sub_title, text)
+		`INSERT INTO posts (title, sub_title, content)
 	VALUES (?, ?, ?)
-	RETURNING id, title, sub_title, text, likes, created_at
+	RETURNING id, title, sub_title, content, created_at
 	`,
 		req.Title,
 		req.SubTitle,
-		req.Text,
+		req.Content,
 	)
 	if err != nil {
 		return model.Post{}, err // TODO: implement proper error handling
@@ -47,8 +47,7 @@ func (r *PostRepository) CreatePost(ctx context.Context, req model.PostReq) (mod
 		&post.ID,
 		&post.Title,
 		&post.SubTitle,
-		&post.Text,
-		&post.Likes,
+		&post.Content,
 		&post.CreatedAt,
 	)
 
@@ -74,15 +73,14 @@ func (r *PostRepository) GetPostByID(ctx context.Context, id int) (model.Post, e
 	err = tx.QueryRowContext(
 		ctx,
 		`
-	SELECT id, title, sub_title, text, likes, created_at 
+	SELECT id, title, sub_title, content, created_at 
 	FROM posts 
 	WHERE id = ? 
 	`, id).Scan(
 		&post.ID,
 		&post.Title,
 		&post.SubTitle,
-		&post.Text,
-		&post.Likes,
+		&post.Content,
 		&post.CreatedAt,
 	)
 
@@ -109,7 +107,7 @@ func (r *PostRepository) GetAllPosts(ctx context.Context) ([]model.Post, error) 
 
 	rows, err := tx.QueryContext(
 		ctx,
-		`SELECT id, title, sub_title, text, likes, created_at
+		`SELECT id, title, sub_title, content,  created_at
 	FROM posts
 	`,
 	)
@@ -127,8 +125,7 @@ func (r *PostRepository) GetAllPosts(ctx context.Context) ([]model.Post, error) 
 			&post.ID,
 			&post.Title,
 			&post.SubTitle,
-			&post.Text,
-			&post.Likes,
+			&post.Content,
 			&post.CreatedAt,
 		)
 
@@ -159,20 +156,19 @@ func (r *PostRepository) PatchPost(ctx context.Context, req model.PostPatchReq, 
 	UPDATE posts SET 
 	title = COALESCE(?, title),
 	sub_title = COALESCE(?, sub_title),
-	text = COALESCE(?, text)
+	content = COALESCE(?, content)
 	WHERE id = ? 
-	RETURNING id, title, sub_title, text, likes, created_at
+	RETURNING id, title, sub_title, content, created_at
 	`,
 		req.Title,
 		req.SubTitle,
-		req.Text,
+		req.Content,
 		id,
 	).Scan(
 		&post.ID,
 		&post.Title,
 		&post.SubTitle,
-		&post.Text,
-		&post.Likes,
+		&post.Content,
 		&post.CreatedAt,
 	)
 
