@@ -4,12 +4,15 @@ import (
 	"forum/internal/service"
 	"html/template"
 	"log"
+
+	"github.com/go-playground/validator/v10"
 )
 
 type Handler struct {
 	service     *service.Service
 	postService *service.PostService
 	template    map[string]*template.Template
+	validate    *validator.Validate
 }
 
 func NewHandler(
@@ -17,6 +20,8 @@ func NewHandler(
 	postSvc *service.PostService,
 ) *Handler {
 	templateNames := []string{"home", "error500"} // TODO: add template names here, except base template "layout"
+
+	validate := validator.New()
 
 	tmpl := make(map[string]*template.Template)
 	var err error
@@ -35,5 +40,6 @@ func NewHandler(
 		service:     s,
 		postService: postSvc,
 		template:    tmpl,
+		validate:    validate,
 	}
 }
