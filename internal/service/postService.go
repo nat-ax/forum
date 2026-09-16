@@ -59,3 +59,12 @@ func(s *PostService) PatchPost(ctx context.Context, req model.PostPatchReq, id i
 
 }
 
+func(s *PostService) DeletePost(ctx context.Context, id int) (string, error) {
+
+	title, err := s.repo.DeletePost(ctx, id) 
+	if err != nil {
+		return "", err
+	}
+
+	return title, nil
+}

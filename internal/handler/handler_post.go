@@ -77,7 +77,19 @@ func(h *Handler) HandlePatchPost(w http.ResponseWriter, r *http.Request) {
 	
 }
 
-func(h *Handler) handleDeletePost(w http.ResponseWriter, r *http.Request) {
-	
+func(h *Handler) HandleDeletePost(w http.ResponseWriter, r *http.Request) {
+
+	query := r.PathValue("id") 
+	id, err := strconv.Atoi(query)
+	if err != nil {
+		return
+	}
+
+	title, err := h.postService.DeletePost(r.Context(), id)
+	if err != nil {
+		return
+	}
+
+	json.NewEncoder(w).Encode(title)	
 }
 

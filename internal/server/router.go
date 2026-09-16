@@ -14,6 +14,7 @@ func Router(h *handler.Handler) http.Handler {
 	mux.HandleFunc("GET /post/{id}", h.HandleGetPostByID)
 	mux.HandleFunc("GET /post", h.HandleGetAllPosts)
 	mux.HandleFunc("PATCH /post/{id}", h.HandlePatchPost)
+	mux.HandleFunc("DELETE /post/{id}", h.HandleDeletePost)
 
 	return mux
 }

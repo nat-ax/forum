@@ -3,6 +3,7 @@ package repository
 import (
 	"context" 
 	"database/sql"
+	"errors"
 
 	"forum/internal/model"
 )
@@ -189,6 +190,38 @@ func(r *PostRepository) PatchPost(ctx context.Context, req model.PostPatchReq, i
 	return post, nil
 }
 
-func(r *PostRepository) DeletePost(ctx context.Context) {
+func(r *PostRepository) DeletePost(ctx context.Context, id int) (string, error) {
+
+	tx, err := r.db.BeginTx(ctx, nil) 
+	if err != nil {
+		return "", err
+	}
+
+	defer tx.Rollback()
+
+	var title string
+
+	err = tx.QueryRowContext(
+	ctx, 
+	`DELETE FROM posts WHERE id = ?
+	RETURNING title
+	`,
+	id,
+	).Scan(
+	&title,
+	) 
+
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return "", err
+		}
+		return "", err
+	}
+
+	if err := tx.Commit(); err != nil {
+		return "", err
+	}
+
+	return title, nil
 
 }
