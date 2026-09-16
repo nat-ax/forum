@@ -2,7 +2,9 @@ package service
 
 import (
 
+	"database/sql"
 	"context"
+	"errors"
 
 	"forum/internal/repository"
 	"forum/internal/model"
@@ -32,6 +34,9 @@ func(s *PostService) GetPostByID(ctx context.Context, id int) (model.Post, error
 
 	post, err := s.repo.GetPostByID(ctx, id)
 	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return model.Post{}, ErrNotFound
+		}
 		return model.Post{}, err
 	}
 
@@ -52,6 +57,9 @@ func(s *PostService) PatchPost(ctx context.Context, req model.PostPatchReq, id i
 
 	post, err := s.repo.PatchPost(ctx, req, id)
 	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return model.Post{}, ErrNotFound
+		}
 		return model.Post{}, err
 	}
 
@@ -63,6 +71,9 @@ func(s *PostService) DeletePost(ctx context.Context, id int) (string, error) {
 
 	title, err := s.repo.DeletePost(ctx, id) 
 	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return "", ErrNotFound
+		}
 		return "", err
 	}
 

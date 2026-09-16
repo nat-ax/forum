@@ -3,7 +3,6 @@ package repository
 import (
 	"context" 
 	"database/sql"
-	"errors"
 
 	"forum/internal/model"
 )
@@ -212,9 +211,6 @@ func(r *PostRepository) DeletePost(ctx context.Context, id int) (string, error) 
 	) 
 
 	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return "", err
-		}
 		return "", err
 	}
 
