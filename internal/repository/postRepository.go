@@ -1,7 +1,6 @@
 package repository 
 
 import (
-	"fmt" 
 	"context" 
 	"database/sql"
 
@@ -10,10 +9,10 @@ import (
 )
 
 type PostRepository struct {
-	db *sql.db
+	db *sql.DB
 }
 
-func NewPostRepository(db *sql.db) *PostRepository {
+func NewPostRepository(db *sql.DB) *PostRepository {
 	return &PostRepository{
 	db: db,
 	}
@@ -27,8 +26,11 @@ func(r *PostRepository) GetAllPosts(ctx context.Context) {
 
 }
 
-func(r *PostRepository) CreatePost(ctx context.Context) {
+func(r *PostRepository) CreatePost(ctx context.Context, req model.PostReq) (model.Post, error) {
 
+	var post model.Post
+
+	return post, nil
 }
 
 func(r *PostRepository) PatchPost(ctx context.Context) {

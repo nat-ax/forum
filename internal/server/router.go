@@ -4,7 +4,7 @@ import (
 	"net/http"
 )
 
-func Router() http.Handler {
+func Router(h *Handler) http.Handler {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
