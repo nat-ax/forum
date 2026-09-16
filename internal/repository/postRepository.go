@@ -144,8 +144,49 @@ func(r *PostRepository) GetAllPosts(ctx context.Context) ([]model.Post, error) {
 	return posts, nil
 }
 
-func(r *PostRepository) PatchPost(ctx context.Context) {
+func(r *PostRepository) PatchPost(ctx context.Context, req model.PostPatchReq, id int) (model.Post, error) {
 
+	tx, err := r.db.BeginTx(ctx, nil) 
+	if err != nil {
+		return model.Post{}, err
+	}
+
+	defer tx.Rollback()
+
+	var post model.Post
+	
+	err = tx.QueryRowContext(
+	ctx, 
+	`
+	UPDATE posts SET 
+	title = COALESCE(?, title),
+	sub_title = COALESCE(?, sub_title),
+	text = COALESCE(?, text)
+	WHERE id = ? 
+	RETURNING id, title, sub_title, text, likes, created_at
+	`, 
+	req.Title,
+	req.SubTitle,
+	req.Text,
+	id, 
+	).Scan(
+	&post.ID,
+	&post.Title,
+	&post.SubTitle,
+	&post.Text,
+	&post.Likes,
+	&post.CreatedAt,
+	)
+
+	if err != nil {
+		return model.Post{}, err 
+	}
+
+	if err := tx.Commit(); err != nil {
+		return model.Post{}, err 
+	}
+
+	return post, nil
 }
 
 func(r *PostRepository) DeletePost(ctx context.Context) {

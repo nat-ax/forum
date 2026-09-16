@@ -47,3 +47,15 @@ func(s *PostService) GetAllPosts(ctx context.Context) ([]model.Post, error) {
 	
 	return posts, nil
 }
+
+func(s *PostService) PatchPost(ctx context.Context, req model.PostPatchReq, id int) (model.Post, error) {
+
+	post, err := s.repo.PatchPost(ctx, req, id)
+	if err != nil {
+		return model.Post{}, err
+	}
+
+	return post, nil
+
+}
+
