@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"database/sql"
+	"errors"
 
 	"forum/internal/model"
 )
@@ -21,14 +22,13 @@ func (r *PostRepository) CreatePost(ctx context.Context, req model.PostReq) (mod
 
 	tx, err := r.db.BeginTx(ctx, nil) // begin transaction
 	if err != nil {
-		return model.Post{}, err // TODO: implement proper error handling
+		return model.Post{}, errors.Join(ErrDatabase, err)
 	}
 
 	defer tx.Rollback()
 
 	var post model.Post
 
-	// TODO: Create a link between the user and the post
 	row := tx.QueryRowContext(
 		ctx,
 		`INSERT INTO posts (title, content)
@@ -39,7 +39,10 @@ func (r *PostRepository) CreatePost(ctx context.Context, req model.PostReq) (mod
 		req.Content,
 	)
 	if err != nil {
-		return model.Post{}, err // TODO: implement proper error handling
+		if err == sql.ErrNoRows {
+			return model.Post{}, ErrNotFound
+		}
+		return model.Post{}, errors.Join(ErrDatabase, err)
 	}
 
 	err = row.Scan(
@@ -50,7 +53,7 @@ func (r *PostRepository) CreatePost(ctx context.Context, req model.PostReq) (mod
 	)
 
 	if err := tx.Commit(); err != nil {
-		return model.Post{}, err // TODO: implement proper error handling
+		return model.Post{}, errors.Join(ErrDatabase, err)
 	}
 
 	return post, nil
@@ -60,7 +63,7 @@ func (r *PostRepository) GetPostByID(ctx context.Context, id int) (model.Post, e
 
 	tx, err := r.db.BeginTx(ctx, nil) // Begin transaction
 	if err != nil {
-		return model.Post{}, err
+		return model.Post{}, errors.Join(ErrDatabase, err)
 	}
 
 	defer tx.Rollback()
@@ -81,11 +84,11 @@ func (r *PostRepository) GetPostByID(ctx context.Context, id int) (model.Post, e
 	)
 
 	if err != nil {
-		return model.Post{}, err
+		return model.Post{}, errors.Join(ErrDatabase, err)
 	}
 
 	if err := tx.Commit(); err != nil {
-		return model.Post{}, err
+		return model.Post{}, errors.Join(ErrDatabase, err)
 	}
 
 	return post, nil
@@ -94,9 +97,9 @@ func (r *PostRepository) GetPostByID(ctx context.Context, id int) (model.Post, e
 
 func (r *PostRepository) GetAllPosts(ctx context.Context) ([]model.Post, error) {
 
-	tx, err := r.db.BeginTx(ctx, nil)
+	tx, err := r.db.BeginTx(ctx, nil) // begin transaction
 	if err != nil {
-		return nil, err
+		return nil, errors.Join(ErrDatabase, err)
 	}
 
 	defer tx.Rollback()
@@ -109,7 +112,7 @@ func (r *PostRepository) GetAllPosts(ctx context.Context) ([]model.Post, error) 
 	)
 
 	if err != nil {
-		return nil, err
+		return nil, errors.Join(ErrDatabase, err)
 	}
 
 	var posts []model.Post
@@ -125,7 +128,7 @@ func (r *PostRepository) GetAllPosts(ctx context.Context) ([]model.Post, error) 
 		)
 
 		if err != nil {
-			return nil, err
+			return nil, errors.Join(ErrDatabase, err)
 		}
 
 		posts = append(posts, post)
@@ -136,9 +139,9 @@ func (r *PostRepository) GetAllPosts(ctx context.Context) ([]model.Post, error) 
 
 func (r *PostRepository) PatchPost(ctx context.Context, req model.PostPatchReq, id int) (model.Post, error) {
 
-	tx, err := r.db.BeginTx(ctx, nil)
+	tx, err := r.db.BeginTx(ctx, nil) // begin transaction
 	if err != nil {
-		return model.Post{}, err
+		return model.Post{}, errors.Join(ErrDatabase, err)
 	}
 
 	defer tx.Rollback()
@@ -165,11 +168,14 @@ func (r *PostRepository) PatchPost(ctx context.Context, req model.PostPatchReq, 
 	)
 
 	if err != nil {
-		return model.Post{}, err
+		if err == sql.ErrNoRows {
+			return model.Post{}, ErrNotFound
+		}
+		return model.Post{}, errors.Join(ErrDatabase, err)
 	}
 
 	if err := tx.Commit(); err != nil {
-		return model.Post{}, err
+		return model.Post{}, errors.Join(ErrDatabase, err)
 	}
 
 	return post, nil
@@ -177,9 +183,9 @@ func (r *PostRepository) PatchPost(ctx context.Context, req model.PostPatchReq, 
 
 func (r *PostRepository) DeletePost(ctx context.Context, id int) (string, error) {
 
-	tx, err := r.db.BeginTx(ctx, nil)
+	tx, err := r.db.BeginTx(ctx, nil) // start transaction
 	if err != nil {
-		return "", err
+		return "", errors.Join(ErrDatabase, err)
 	}
 
 	defer tx.Rollback()
@@ -197,11 +203,14 @@ func (r *PostRepository) DeletePost(ctx context.Context, id int) (string, error)
 	)
 
 	if err != nil {
+		if err == sql.ErrNoRows {
+			return "", ErrNotFound
+		}
 		return "", err
 	}
 
 	if err := tx.Commit(); err != nil {
-		return "", err
+		return "", errors.Join(ErrDatabase, err)
 	}
 
 	return title, nil

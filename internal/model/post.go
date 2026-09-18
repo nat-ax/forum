@@ -10,11 +10,11 @@ type Post struct {
 }
 
 type PostReq struct {
-	Title   string `json:"title"`
-	Content string `json:"content"`
+	Title   string 
+	Content string
 }
 
 type PostPatchReq struct {
-	Title   *string `json:"title"`
-	Content *string `json:"content"`
+	Title   *string 
+	Content *string
 }
