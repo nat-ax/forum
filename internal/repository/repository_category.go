@@ -1,17 +1,26 @@
 package repository
 
 import (
+	"context"
 	"database/sql"
 	"errors"
 	"fmt"
 	"forum/internal/model"
 )
 
-// GetAllCategories returns all category entities in ascending order by name.
-func (r *Repository) GetAllCategories() ([]model.Category, error) {
+type CategoryRepository struct {
+	db *sql.DB
+}
+
+func NewCategoryRepository(db *sql.DB) *CategoryRepository {
+	return &CategoryRepository{db}
+}
+
+// GetAll returns all category entities in ascending order by name.
+func (r *CategoryRepository) GetAll(ctx context.Context) ([]model.Category, error) {
 	query := `SELECT id, name FROM categories ORDER BY name ASC`
 
-	rows, err := r.db.Query(query)
+	rows, err := r.db.QueryContext(ctx, query)
 	if err != nil {
 		return nil, fmt.Errorf("%w: query all categories: %w", ErrDatabase, err)
 	}
@@ -37,14 +46,14 @@ func (r *Repository) GetAllCategories() ([]model.Category, error) {
 	return categories, nil
 }
 
-// GetCategoryByID retrieves a single category by its id.
+// GetByID retrieves a single category by its id.
 // It returns ErrNotFound if no category with the specified ID exists,
 // or ErrDatabase wrapped with the underlying error if the query fails.
-func (r *Repository) GetCategoryByID(id int) (*model.Category, error) {
+func (r *CategoryRepository) GetByID(ctx context.Context, id int) (*model.Category, error) {
 	query := `SELECT id, name FROM categories WHERE id = ?`
 	var category model.Category
 
-	err := r.db.QueryRow(query, id).Scan(&category.ID, &category.Name)
+	err := r.db.QueryRowContext(ctx, query, id).Scan(&category.ID, &category.Name)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrNotFound

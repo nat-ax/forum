@@ -13,9 +13,11 @@ var (
 )
 
 type Service struct {
-	repo *repository.Repository
+	Category *CategoryService
 }
 
 func NewService(r *repository.Repository) *Service {
-	return &Service{repo: r}
+	return &Service{
+		Category: NewCategoryService(r.Category),
+	}
 }

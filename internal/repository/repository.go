@@ -12,9 +12,11 @@ var (
 )
 
 type Repository struct {
-	db *sql.DB
+	Category *CategoryRepository
 }
 
-func NewRepository(database *sql.DB) *Repository {
-	return &Repository{database}
+func NewRepository(db *sql.DB) *Repository {
+	return &Repository{
+		Category: NewCategoryRepository(db),
+	}
 }

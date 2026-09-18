@@ -1,14 +1,14 @@
 package handler
 
 import (
-	"forum/internal/service"
+	"forum/internal/model"
 	"log"
 	"net/http"
 )
 
 type HomeView struct {
 	BaseData
-	*service.HomeData
+	Categories []model.Category
 }
 
 func (h *Handler) HandleHome(w http.ResponseWriter, r *http.Request) {
@@ -17,7 +17,7 @@ func (h *Handler) HandleHome(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	d, err := h.service.GetHomeData()
+	categories, err := h.service.Category.GetAll(r.Context())
 	if err != nil {
 		log.Printf("Error: failed to get home page data: %v", err)
 		h.RenderError(w, http.StatusInternalServerError, "Please try again later")
@@ -25,7 +25,7 @@ func (h *Handler) HandleHome(w http.ResponseWriter, r *http.Request) {
 	}
 
 	data := &HomeView{
-		HomeData: d,
+		Categories: categories,
 	}
 
 	h.Render(w, http.StatusOK, "home", data)
