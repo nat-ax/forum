@@ -1,17 +1,46 @@
 package repository
 
 import (
+	"context"
 	"database/sql"
 	"errors"
 	"fmt"
 	"forum/internal/model"
+
+	"github.com/mattn/go-sqlite3"
 )
 
+// CreateUser inserts a new user and returns user's ID.
+// It returns ErrConflict if the email or username is already taken,
+// or ErrDatabase if the query fails.
+func (r *Repository) CreateUser(ctx context.Context, email, username string) (int64, error) {
+	query := `INSERT INTO users (email, username) VALUES (?, ?)`
+
+	res, err := r.db.ExecContext(ctx, query, email, username)
+	if err != nil {
+		var sqliteErr sqlite3.Error
+		if errors.As(err, &sqliteErr) && errors.Is(sqliteErr.ExtendedCode, sqlite3.ErrConstraintUnique) {
+			return 0, ErrConflict
+		}
+		return 0, fmt.Errorf("%w: insert user: %w", ErrDatabase, err)
+	}
+
+	id, err := res.LastInsertId()
+	if err != nil {
+		return 0, fmt.Errorf("%w: last insert id: %w", ErrDatabase, err)
+	}
+
+	return id, nil
+}
+
 // GetUserByID fetches a user by unique identifier.
-func (r *Repository) GetUserByID(id int64) (*model.User, error) {
+// It returns ErrNotFound if there is no user with given ID,
+// or ErrDatabase if the query fails.
+func (r *Repository) GetUserByID(ctx context.Context, id int64) (*model.User, error) {
 	query := `SELECT id, email, username, created_at FROM users WHERE id = ?`
+
 	var user model.User
-	err := r.db.QueryRow(query, id).Scan(
+	err := r.db.QueryRowContext(ctx, query, id).Scan(
 		&user.ID,
 		&user.Email,
 		&user.Username,
