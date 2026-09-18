@@ -55,3 +55,49 @@ func (r *Repository) GetUserByID(ctx context.Context, id int64) (*model.User, er
 
 	return &user, nil
 }
+
+// GetUserByEmail fetches a user by their unique email address.
+// It returns ErrNotFound if there is no user with the given email,
+// or ErrDatabase if the query fails.
+func (r *Repository) GetUserByEmail(ctx context.Context, email string) (*model.User, error) {
+	query := `SELECT id, email, username, created_at FROM users WHERE email = ?`
+
+	var user model.User
+	err := r.db.QueryRowContext(ctx, query, email).Scan(
+		&user.ID,
+		&user.Email,
+		&user.Username,
+		&user.CreatedAt,
+	)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, ErrNotFound
+		}
+		return nil, fmt.Errorf("%w: query user by email: %w", ErrDatabase, err)
+	}
+
+	return &user, nil
+}
+
+// GetUserByUsername fetches a user by their unique username.
+// It returns ErrNotFound if there is no user with the given username,
+// or ErrDatabase if the query fails.
+func (r *Repository) GetUserByUsername(ctx context.Context, username string) (*model.User, error) {
+	query := `SELECT id, email, username, created_at FROM users WHERE username = ?`
+
+	var user model.User
+	err := r.db.QueryRowContext(ctx, query, username).Scan(
+		&user.ID,
+		&user.Email,
+		&user.Username,
+		&user.CreatedAt,
+	)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, ErrNotFound
+		}
+		return nil, fmt.Errorf("%w: query user by username: %w", ErrDatabase, err)
+	}
+
+	return &user, nil
+}
