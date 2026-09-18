@@ -10,11 +10,11 @@ type Post struct {
 }
 
 type PostReq struct {
-	Title   string 
+	Title   string
 	Content string
 }
 
 type PostPatchReq struct {
-	Title   *string 
+	Title   *string
 	Content *string
 }
