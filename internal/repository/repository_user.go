@@ -10,10 +10,18 @@ import (
 	"github.com/mattn/go-sqlite3"
 )
 
+type UserRepository struct {
+	db *sql.DB
+}
+
+func NewUserRepository(db *sql.DB) *UserRepository {
+	return &UserRepository{db}
+}
+
 // CreateUser inserts a new user and returns user's ID.
 // It returns ErrConflict if the email or username is already taken,
 // or ErrDatabase if the query fails.
-func (r *Repository) CreateUser(ctx context.Context, email, username string) (int64, error) {
+func (r *UserRepository) CreateUser(ctx context.Context, email, username string) (int64, error) {
 	query := `INSERT INTO users (email, username) VALUES (?, ?)`
 
 	res, err := r.db.ExecContext(ctx, query, email, username)
@@ -36,7 +44,7 @@ func (r *Repository) CreateUser(ctx context.Context, email, username string) (in
 // GetUserByID fetches a user by unique identifier.
 // It returns ErrNotFound if there is no user with given ID,
 // or ErrDatabase if the query fails.
-func (r *Repository) GetUserByID(ctx context.Context, id int64) (*model.User, error) {
+func (r *UserRepository) GetUserByID(ctx context.Context, id int64) (*model.User, error) {
 	query := `SELECT id, email, username, created_at FROM users WHERE id = ?`
 
 	var user model.User
@@ -59,7 +67,7 @@ func (r *Repository) GetUserByID(ctx context.Context, id int64) (*model.User, er
 // GetUserByEmail fetches a user by their unique email address.
 // It returns ErrNotFound if there is no user with the given email,
 // or ErrDatabase if the query fails.
-func (r *Repository) GetUserByEmail(ctx context.Context, email string) (*model.User, error) {
+func (r *UserRepository) GetUserByEmail(ctx context.Context, email string) (*model.User, error) {
 	query := `SELECT id, email, username, created_at FROM users WHERE email = ?`
 
 	var user model.User
@@ -82,7 +90,7 @@ func (r *Repository) GetUserByEmail(ctx context.Context, email string) (*model.U
 // GetUserByUsername fetches a user by their unique username.
 // It returns ErrNotFound if there is no user with the given username,
 // or ErrDatabase if the query fails.
-func (r *Repository) GetUserByUsername(ctx context.Context, username string) (*model.User, error) {
+func (r *UserRepository) GetUserByUsername(ctx context.Context, username string) (*model.User, error) {
 	query := `SELECT id, email, username, created_at FROM users WHERE username = ?`
 
 	var user model.User
