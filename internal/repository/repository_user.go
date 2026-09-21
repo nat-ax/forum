@@ -23,7 +23,7 @@ func NewUserRepository(db *sql.DB) *UserRepository {
 // It returns ErrEmailConflict if the email is taken,
 // ErrUsernameConflict if the username is taken,
 // ErrConflict for general conflicts, or ErrDatabase if the query fails.
-func (r *UserRepository) CreateUser(ctx context.Context, email, username string) (int64, error) {
+func (r *UserRepository) Create(ctx context.Context, email, username string) (int64, error) {
 	query := `INSERT INTO users (email, username) VALUES (?, ?)`
 
 	res, err := r.db.ExecContext(ctx, query, email, username)
@@ -33,9 +33,9 @@ func (r *UserRepository) CreateUser(ctx context.Context, email, username string)
 			msg := err.Error()
 			switch {
 			case strings.Contains(msg, "users.email"):
-				return 0, fmt.Errorf("%w: %w", ErrEmailConflict, err)
+				return 0, fmt.Errorf("%w: %s", ErrEmailConflict, email)
 			case strings.Contains(msg, "users.username"):
-				return 0, fmt.Errorf("%w: %w", ErrUsernameConflict, err)
+				return 0, fmt.Errorf("%w: %s", ErrUsernameConflict, username)
 			default:
 				return 0, fmt.Errorf("%w: %w", ErrConflict, err)
 			}
@@ -54,7 +54,7 @@ func (r *UserRepository) CreateUser(ctx context.Context, email, username string)
 // GetUserByID fetches a user by unique identifier.
 // It returns ErrNotFound if there is no user with given ID,
 // or ErrDatabase if the query fails.
-func (r *UserRepository) GetUserByID(ctx context.Context, id int64) (model.User, error) {
+func (r *UserRepository) GetByID(ctx context.Context, id int64) (model.User, error) {
 	query := `SELECT id, email, username, created_at FROM users WHERE id = ?`
 
 	var user model.User
@@ -77,7 +77,7 @@ func (r *UserRepository) GetUserByID(ctx context.Context, id int64) (model.User,
 // GetUserByEmail fetches a user by their unique email address.
 // It returns ErrNotFound if there is no user with the given email,
 // or ErrDatabase if the query fails.
-func (r *UserRepository) GetUserByEmail(ctx context.Context, email string) (*model.User, error) {
+func (r *UserRepository) GetByEmail(ctx context.Context, email string) (model.User, error) {
 	query := `SELECT id, email, username, created_at FROM users WHERE email = ?`
 
 	var user model.User
@@ -89,18 +89,18 @@ func (r *UserRepository) GetUserByEmail(ctx context.Context, email string) (*mod
 	)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, ErrNotFound
+			return model.User{}, fmt.Errorf("%w: email %s", ErrNotFound, email)
 		}
-		return nil, fmt.Errorf("%w: query user by email: %w", ErrDatabase, err)
+		return model.User{}, fmt.Errorf("%w: query user by email %s: %w", ErrDatabase, email, err)
 	}
 
-	return &user, nil
+	return user, nil
 }
 
 // GetUserByUsername fetches a user by their unique username.
 // It returns ErrNotFound if there is no user with the given username,
 // or ErrDatabase if the query fails.
-func (r *UserRepository) GetUserByUsername(ctx context.Context, username string) (*model.User, error) {
+func (r *UserRepository) GetByUsername(ctx context.Context, username string) (model.User, error) {
 	query := `SELECT id, email, username, created_at FROM users WHERE username = ?`
 
 	var user model.User
@@ -112,10 +112,10 @@ func (r *UserRepository) GetUserByUsername(ctx context.Context, username string)
 	)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, ErrNotFound
+			return model.User{}, fmt.Errorf("%w: username %s", ErrNotFound, username)
 		}
-		return nil, fmt.Errorf("%w: query user by username: %w", ErrDatabase, err)
+		return model.User{}, fmt.Errorf("%w: query user by username %s: %w", ErrDatabase, username, err)
 	}
 
-	return &user, nil
+	return user, nil
 }
