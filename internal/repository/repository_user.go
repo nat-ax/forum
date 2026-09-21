@@ -54,7 +54,7 @@ func (r *UserRepository) CreateUser(ctx context.Context, email, username string)
 // GetUserByID fetches a user by unique identifier.
 // It returns ErrNotFound if there is no user with given ID,
 // or ErrDatabase if the query fails.
-func (r *UserRepository) GetUserByID(ctx context.Context, id int64) (*model.User, error) {
+func (r *UserRepository) GetUserByID(ctx context.Context, id int64) (model.User, error) {
 	query := `SELECT id, email, username, created_at FROM users WHERE id = ?`
 
 	var user model.User
@@ -66,12 +66,12 @@ func (r *UserRepository) GetUserByID(ctx context.Context, id int64) (*model.User
 	)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, ErrNotFound
+			return model.User{}, fmt.Errorf("%w: user id %d", ErrNotFound, id)
 		}
-		return nil, fmt.Errorf("%w: query user by id: %w", ErrDatabase, err)
+		return model.User{}, fmt.Errorf("%w: query user by id: %w", ErrDatabase, err)
 	}
 
-	return &user, nil
+	return user, nil
 }
 
 // GetUserByEmail fetches a user by their unique email address.
