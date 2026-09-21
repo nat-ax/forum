@@ -25,6 +25,6 @@ func (s *CategoryService) GetAll(ctx context.Context) ([]model.Category, error) 
 }
 
 // GetByID returns a category by its ID.
-func (s *CategoryService) GetByID(ctx context.Context, id int) (model.Category, error) {
+func (s *CategoryService) GetByID(ctx context.Context, id int64) (model.Category, error) {
 	return s.category.GetByID(ctx, id)
 }

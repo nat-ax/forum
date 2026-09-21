@@ -49,7 +49,7 @@ func (r *CategoryRepository) GetAll(ctx context.Context) ([]model.Category, erro
 // GetByID retrieves a single category by its id.
 // It returns ErrNotFound if no category with the specified ID exists,
 // or ErrDatabase wrapped with the underlying error if the query fails.
-func (r *CategoryRepository) GetByID(ctx context.Context, id int) (model.Category, error) {
+func (r *CategoryRepository) GetByID(ctx context.Context, id int64) (model.Category, error) {
 	query := `SELECT id, name FROM categories WHERE id = ?`
 	var category model.Category
 

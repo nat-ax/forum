@@ -58,7 +58,7 @@ func (r *PostRepository) CreatePost(ctx context.Context, req model.PostReq) (mod
 	return post, nil
 }
 
-func (r *PostRepository) GetPostByID(ctx context.Context, id int) (model.Post, error) {
+func (r *PostRepository) GetPostByID(ctx context.Context, id int64) (model.Post, error) {
 
 	tx, err := r.db.BeginTx(ctx, nil) // Begin transaction
 	if err != nil {
@@ -72,9 +72,9 @@ func (r *PostRepository) GetPostByID(ctx context.Context, id int) (model.Post, e
 	err = tx.QueryRowContext(
 		ctx,
 		`
-	SELECT id, title, content, created_at 
-	FROM posts 
-	WHERE id = ? 
+	SELECT id, title, content, created_at
+	FROM posts
+	WHERE id = ?
 	`, id).Scan(
 		&post.ID,
 		&post.Title,
@@ -138,7 +138,7 @@ func (r *PostRepository) GetAllPosts(ctx context.Context) ([]model.Post, error) 
 	return posts, nil
 }
 
-func (r *PostRepository) PatchPost(ctx context.Context, req model.PostPatchReq, id int) (model.Post, error) {
+func (r *PostRepository) PatchPost(ctx context.Context, req model.PostPatchReq, id int64) (model.Post, error) {
 
 	tx, err := r.db.BeginTx(ctx, nil) // begin transaction
 	if err != nil {
@@ -152,10 +152,10 @@ func (r *PostRepository) PatchPost(ctx context.Context, req model.PostPatchReq, 
 	err = tx.QueryRowContext(
 		ctx,
 		`
-	UPDATE posts SET 
+	UPDATE posts SET
 	title = COALESCE(?, title),
 	content = COALESCE(?, content)
-	WHERE id = ? 
+	WHERE id = ?
 	RETURNING id, title, content, created_at
 	`,
 		req.Title,
@@ -182,7 +182,7 @@ func (r *PostRepository) PatchPost(ctx context.Context, req model.PostPatchReq, 
 	return post, nil
 }
 
-func (r *PostRepository) DeletePost(ctx context.Context, id int) (string, error) {
+func (r *PostRepository) DeletePost(ctx context.Context, id int64) (string, error) {
 
 	tx, err := r.db.BeginTx(ctx, nil) // start transaction
 	if err != nil {
