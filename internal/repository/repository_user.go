@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"forum/internal/model"
+	"strings"
 
 	"github.com/mattn/go-sqlite3"
 )
@@ -19,8 +20,9 @@ func NewUserRepository(db *sql.DB) *UserRepository {
 }
 
 // CreateUser inserts a new user and returns user's ID.
-// It returns ErrConflict if the email or username is already taken,
-// or ErrDatabase if the query fails.
+// It returns ErrEmailConflict if the email is taken,
+// ErrUsernameConflict if the username is taken,
+// ErrConflict for general conflicts, or ErrDatabase if the query fails.
 func (r *UserRepository) CreateUser(ctx context.Context, email, username string) (int64, error) {
 	query := `INSERT INTO users (email, username) VALUES (?, ?)`
 
@@ -28,7 +30,15 @@ func (r *UserRepository) CreateUser(ctx context.Context, email, username string)
 	if err != nil {
 		var sqliteErr sqlite3.Error
 		if errors.As(err, &sqliteErr) && errors.Is(sqliteErr.ExtendedCode, sqlite3.ErrConstraintUnique) {
-			return 0, ErrConflict
+			msg := err.Error()
+			switch {
+			case strings.Contains(msg, "users.email"):
+				return 0, fmt.Errorf("%w: %w", ErrEmailConflict, err)
+			case strings.Contains(msg, "users.username"):
+				return 0, fmt.Errorf("%w: %w", ErrUsernameConflict, err)
+			default:
+				return 0, fmt.Errorf("%w: %w", ErrConflict, err)
+			}
 		}
 		return 0, fmt.Errorf("%w: insert user: %w", ErrDatabase, err)
 	}
