@@ -119,3 +119,25 @@ func (r *UserRepository) GetByUsername(ctx context.Context, username string) (mo
 
 	return user, nil
 }
+
+// Delete removes a user by their ID.
+// It returns ErrNotFound if no user with the specified ID exists,
+// or ErrDatabase if the query fails.
+func (r *UserRepository) Delete(ctx context.Context, id int64) error {
+	query := `DELETE FROM users WHERE id = ?`
+
+	res, err := r.db.ExecContext(ctx, query, id)
+	if err != nil {
+		return fmt.Errorf("%w: delete user id %d: %w", ErrDatabase, id, err)
+	}
+
+	rows, err := res.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("%w: rows affected: %w", ErrDatabase, err)
+	}
+	if rows == 0 {
+		return fmt.Errorf("%w: user id %d", ErrNotFound, id)
+	}
+
+	return nil
+}
