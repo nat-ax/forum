@@ -13,15 +13,14 @@ type HomeView struct {
 
 func (h *Handler) HandleHome(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/" {
-		http.NotFound(w, r)
+		h.RenderError(w, http.StatusNotFound, "Page not found")
 		return
 	}
 
 	d, err := h.service.GetHomeData()
 	if err != nil {
 		log.Printf("Error: failed to get home page data: %v", err)
-		w.WriteHeader(http.StatusInternalServerError)
-		h.template["error500"].ExecuteTemplate(w, "layout", nil)
+		h.RenderError(w, http.StatusInternalServerError, "Please try again later")
 		return
 	}
 
@@ -29,5 +28,5 @@ func (h *Handler) HandleHome(w http.ResponseWriter, r *http.Request) {
 		HomeData: d,
 	}
 
-	h.Render(w, "home", data)
+	h.Render(w, http.StatusOK, "home", data)
 }

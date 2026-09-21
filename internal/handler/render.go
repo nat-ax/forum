@@ -6,34 +6,55 @@ import (
 	"net/http"
 )
 
-type Data interface {
-	StatusCode() int
-}
-
 type BaseData struct {
-	Code int
+	// TODO: update when auth is ready. Can be used for shared data across views (e.g. current user, auth state)
 }
 
-func (d BaseData) StatusCode() int {
-	if d.Code == 0 {
-		return http.StatusOK
-	}
-	return d.Code
+type ErrorData struct {
+	BaseData
+	Code    int
+	Title   string
+	Message string
 }
 
-func (h *Handler) Render(w http.ResponseWriter, tmplName string, d Data) {
-	var buffer bytes.Buffer
-
-	if err := h.template[tmplName].ExecuteTemplate(&buffer, "layout", d); err != nil {
-		log.Println("Failed to render page", err)
-		w.WriteHeader(http.StatusInternalServerError)
-		h.template["error500"].ExecuteTemplate(w, "layout", nil)
+// Render executes the named template into a buffer and writes the HTTP response.
+func (h *Handler) Render(w http.ResponseWriter, status int, tmplName string, data any) {
+	tmpl, ok := h.template[tmplName]
+	if !ok {
+		log.Printf("Error: template %q not found in cache", tmplName)
+		h.RenderError(w, http.StatusInternalServerError)
 		return
 	}
 
-	w.WriteHeader(d.StatusCode())
-	if _, err := buffer.WriteTo(w); err != nil {
-		log.Println("Failed to write response", err)
-		h.template["error500"].ExecuteTemplate(w, "layout", nil)
+	var buffer bytes.Buffer
+	if err := tmpl.ExecuteTemplate(&buffer, "layout", data); err != nil {
+		log.Printf("Error: failed to render template %q: %v", tmplName, err)
+		if tmplName == "error" {
+			http.Error(w, http.StatusText(status), status)
+			return
+		}
+		h.RenderError(w, http.StatusInternalServerError)
+		return
 	}
+
+	w.WriteHeader(status)
+	if _, err := buffer.WriteTo(w); err != nil {
+		log.Printf("Error: failed to write response: %v", err)
+	}
+}
+
+// RenderError formats and renders an error page with the given HTTP status code.
+func (h *Handler) RenderError(w http.ResponseWriter, status int, customMessage ...string) {
+	msg := http.StatusText(status)
+	if len(customMessage) > 0 && customMessage[0] != "" {
+		msg = customMessage[0]
+	}
+
+	data := &ErrorData{
+		Code:    status,
+		Title:   http.StatusText(status),
+		Message: msg,
+	}
+
+	h.Render(w, status, "error", data)
 }
