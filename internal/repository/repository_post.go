@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 
 	"forum/internal/model"
 )
@@ -22,7 +23,7 @@ func (r *PostRepository) CreatePost(ctx context.Context, req model.PostReq) (mod
 
 	tx, err := r.db.BeginTx(ctx, nil) // begin transaction
 	if err != nil {
-		return model.Post{}, errors.Join(ErrDatabase, err)
+		return model.Post{}, fmt.Errorf("%w: begin create transaction: %w", ErrDatabase, err)
 	}
 
 	defer tx.Rollback()
@@ -32,7 +33,7 @@ func (r *PostRepository) CreatePost(ctx context.Context, req model.PostReq) (mod
 	row := tx.QueryRowContext(
 		ctx,
 		`INSERT INTO posts (title, content)
-	VALUES (?, ?, ?)
+	VALUES (?, ?)
 	RETURNING id, title, content, created_at
 	`,
 		req.Title,
@@ -40,9 +41,9 @@ func (r *PostRepository) CreatePost(ctx context.Context, req model.PostReq) (mod
 	)
 	if err != nil {
 		if err == sql.ErrNoRows {
-			return model.Post{}, ErrNotFound
+			return model.Post{}, fmt.Errorf("%w: create post: %w", ErrDatabase, err)
 		}
-		return model.Post{}, errors.Join(ErrDatabase, err)
+		return model.Post{}, fmt.Errorf("%w: create post: %w", ErrDatabase, err)
 	}
 
 	err = row.Scan(
@@ -52,8 +53,12 @@ func (r *PostRepository) CreatePost(ctx context.Context, req model.PostReq) (mod
 		&post.CreatedAt,
 	)
 
+	if err != nil {
+		return model.Post{}, fmt.Errorf("%w: create post: %w", ErrDatabase, err)
+	}
+
 	if err := tx.Commit(); err != nil {
-		return model.Post{}, errors.Join(ErrDatabase, err)
+		return model.Post{}, fmt.Errorf("%w: create post: %w", ErrDatabase, err)
 	}
 
 	return post, nil
@@ -63,7 +68,7 @@ func (r *PostRepository) GetPostByID(ctx context.Context, id int) (model.Post, e
 
 	tx, err := r.db.BeginTx(ctx, nil) // Begin transaction
 	if err != nil {
-		return model.Post{}, errors.Join(ErrDatabase, err)
+		return model.Post{}, fmt.Errorf("%w: get post by id %d: %w", ErrDatabase, id, err)
 	}
 
 	defer tx.Rollback()
@@ -84,11 +89,14 @@ func (r *PostRepository) GetPostByID(ctx context.Context, id int) (model.Post, e
 	)
 
 	if err != nil {
-		return model.Post{}, errors.Join(ErrDatabase, err)
+		if errors.Is(err, sql.ErrNoRows) {
+			return model.Post{}, fmt.Errorf("%w: get post by id %d: %w", ErrNotFound, id, err)
+		}
+		return model.Post{}, fmt.Errorf("%w: get post by id %d: %w", ErrDatabase, id, err)
 	}
 
 	if err := tx.Commit(); err != nil {
-		return model.Post{}, errors.Join(ErrDatabase, err)
+		return model.Post{}, fmt.Errorf("%w: get post by id %d: %w", ErrDatabase, id, err)
 	}
 
 	return post, nil
@@ -97,14 +105,7 @@ func (r *PostRepository) GetPostByID(ctx context.Context, id int) (model.Post, e
 
 func (r *PostRepository) GetAllPosts(ctx context.Context) ([]model.Post, error) {
 
-	tx, err := r.db.BeginTx(ctx, nil) // begin transaction
-	if err != nil {
-		return nil, errors.Join(ErrDatabase, err)
-	}
-
-	defer tx.Rollback()
-
-	rows, err := tx.QueryContext(
+	rows, err := r.db.QueryContext(
 		ctx,
 		`SELECT id, title, content,  created_at
 	FROM posts
@@ -112,8 +113,10 @@ func (r *PostRepository) GetAllPosts(ctx context.Context) ([]model.Post, error) 
 	)
 
 	if err != nil {
-		return nil, errors.Join(ErrDatabase, err)
+		return nil, fmt.Errorf("%w: get all posts: %w", ErrDatabase, err)
 	}
+
+	defer rows.Close()
 
 	var posts []model.Post
 
@@ -128,10 +131,14 @@ func (r *PostRepository) GetAllPosts(ctx context.Context) ([]model.Post, error) 
 		)
 
 		if err != nil {
-			return nil, errors.Join(ErrDatabase, err)
+			return nil, fmt.Errorf("%w: get all posts: %w", ErrDatabase, err)
 		}
 
 		posts = append(posts, post)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("%w: get all posts: %w", ErrDatabase, err)
 	}
 
 	return posts, nil
@@ -141,7 +148,7 @@ func (r *PostRepository) PatchPost(ctx context.Context, req model.PostPatchReq, 
 
 	tx, err := r.db.BeginTx(ctx, nil) // begin transaction
 	if err != nil {
-		return model.Post{}, errors.Join(ErrDatabase, err)
+		return model.Post{}, fmt.Errorf("%w: patch post id %d: %w", ErrDatabase, id, err)
 	}
 
 	defer tx.Rollback()
@@ -169,13 +176,13 @@ func (r *PostRepository) PatchPost(ctx context.Context, req model.PostPatchReq, 
 
 	if err != nil {
 		if err == sql.ErrNoRows {
-			return model.Post{}, ErrNotFound
+			return model.Post{}, fmt.Errorf("%w: patch post id %d not found: %w", ErrNotFound, id, err)
 		}
-		return model.Post{}, errors.Join(ErrDatabase, err)
+		return model.Post{}, fmt.Errorf("%w: patch post id %d: %w", ErrDatabase, id, err)
 	}
 
 	if err := tx.Commit(); err != nil {
-		return model.Post{}, errors.Join(ErrDatabase, err)
+		return model.Post{}, fmt.Errorf("%w: patch post id %d: %w", ErrDatabase, id, err)
 	}
 
 	return post, nil
@@ -185,7 +192,7 @@ func (r *PostRepository) DeletePost(ctx context.Context, id int) (string, error)
 
 	tx, err := r.db.BeginTx(ctx, nil) // start transaction
 	if err != nil {
-		return "", errors.Join(ErrDatabase, err)
+		return "", fmt.Errorf("%w: delete post id %d: %w", ErrDatabase, id, err)
 	}
 
 	defer tx.Rollback()
@@ -204,13 +211,13 @@ func (r *PostRepository) DeletePost(ctx context.Context, id int) (string, error)
 
 	if err != nil {
 		if err == sql.ErrNoRows {
-			return "", ErrNotFound
+			return "", fmt.Errorf("%w: delete post id %d not found: %w", ErrNotFound, id, err)
 		}
-		return "", err
+		return "", fmt.Errorf("%w: delete post id %d: %w", ErrDatabase, id, err)
 	}
 
 	if err := tx.Commit(); err != nil {
-		return "", errors.Join(ErrDatabase, err)
+		return "", fmt.Errorf("%w: delete post id %d: %w", ErrDatabase, id, err)
 	}
 
 	return title, nil

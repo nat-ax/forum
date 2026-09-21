@@ -3,7 +3,7 @@ package model
 import "time"
 
 type Post struct {
-	ID        int
+	ID        int64
 	Title     string
 	Content   string
 	CreatedAt time.Time
