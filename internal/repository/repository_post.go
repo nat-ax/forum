@@ -39,12 +39,6 @@ func (r *PostRepository) CreatePost(ctx context.Context, req model.PostReq) (mod
 		req.Title,
 		req.Content,
 	)
-	if err != nil {
-		if err == sql.ErrNoRows {
-			return model.Post{}, fmt.Errorf("%w: create post: %w", ErrDatabase, err)
-		}
-		return model.Post{}, fmt.Errorf("%w: create post: %w", ErrDatabase, err)
-	}
 
 	err = row.Scan(
 		&post.ID,
