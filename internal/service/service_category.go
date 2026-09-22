@@ -21,14 +21,15 @@ func NewCategoryService(categoryRepo *repository.CategoryRepository) *CategorySe
 func (s *CategoryService) GetAll(ctx context.Context) ([]model.Category, error) {
 	categories, err := s.category.GetAll(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("%w: get all categories", ErrInternal)
+		return nil, fmt.Errorf("%w: get all categories: %w", ErrInternal, err)
 	}
 
 	return categories, nil
 }
 
 // GetByID returns a category by its ID.
-// It returns ErrNotFound if no category with the specified ID exists,
+// It returns ErrInvalidInput if the id is not a positive integer,
+// ErrNotFound if no category with the specified ID exists,
 // or ErrInternal wrapped with the underlying error if get category fails.
 func (s *CategoryService) GetByID(ctx context.Context, id int64) (model.Category, error) {
 	if id <= 0 {
@@ -40,7 +41,7 @@ func (s *CategoryService) GetByID(ctx context.Context, id int64) (model.Category
 		if errors.Is(err, repository.ErrNotFound) {
 			return model.Category{}, fmt.Errorf("%w: category with id %d", ErrNotFound, id)
 		}
-		return model.Category{}, fmt.Errorf("%w: get category id %d", ErrInternal, id)
+		return model.Category{}, fmt.Errorf("%w: get category id %d: %w", ErrInternal, id, err)
 	}
 
 	return category, nil
