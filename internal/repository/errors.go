@@ -1,9 +1,14 @@
 package repository
 
-import "errors"
+import (
+	"errors"
+	"fmt"
+)
 
 var (
-	ErrNotFound = errors.New("not found")
-	ErrConflict = errors.New("conflict")
-	ErrDatabase = errors.New("database error")
+	ErrNotFound         = errors.New("not found")
+	ErrConflict         = errors.New("conflict")
+	ErrEmailConflict    = fmt.Errorf("%w: email is taken", ErrConflict)
+	ErrUsernameConflict = fmt.Errorf("%w: username is taken", ErrConflict)
+	ErrDatabase         = errors.New("database error")
 )
