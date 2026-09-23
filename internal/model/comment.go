@@ -10,10 +10,9 @@ type Comment struct {
 }
 
 type CommentReq struct {
-	Content string 
+	Content string
 }
 
 type CommentPatchReq struct {
-	Content *string 
+	Content *string
 }
-
