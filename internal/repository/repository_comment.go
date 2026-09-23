@@ -29,8 +29,8 @@ func (r *CommentRepository) CreateComment(ctx context.Context, req model.Comment
 	VALUES (?, ?)
 	RETURNING id, post_id, content, created_at
 	`,
-		&postID,
-		&req.Content,
+		postID,
+		req.Content,
 	)
 	err := row.Scan(
 		&comment.ID,
@@ -62,6 +62,8 @@ func (r *CommentRepository) GetComments(ctx context.Context, postID int) ([]mode
 		return nil, fmt.Errorf("%w, error fetching all comments: %w", ErrDatabase, err)
 	}
 
+	defer rows.Close()
+
 	for rows.Next() {
 		var comment model.Comment
 		err := rows.Scan(
@@ -72,10 +74,13 @@ func (r *CommentRepository) GetComments(ctx context.Context, postID int) ([]mode
 		)
 
 		if err != nil {
-			return nil, fmt.Errorf("%w: Error fetching all comments: %w", ErrDatabase, err)
+			return nil, fmt.Errorf("%w: error scanning comments: %w", ErrDatabase, err)
 		}
-
 		comments = append(comments, comment)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("%w: error fetching all comments: %w", ErrDatabase, err)
 	}
 
 	return comments, nil
@@ -91,11 +96,13 @@ func (r *CommentRepository) PatchComment(ctx context.Context, req model.CommentP
 	UPDATE comments SET 
 	content = COALESCE(?, content)
 	WHERE id = ? 
-	RETURNING content, created_at
+	RETURNING id, post_id, content, created_at
 	`,
-		&req.Content,
+		req.Content,
 		commentID,
 	).Scan(
+		&comment.ID,
+		&comment.PostID,
 		&comment.Content,
 		&comment.CreatedAt,
 	)
@@ -122,11 +129,10 @@ func (r *CommentRepository) DeleteComment(ctx context.Context, commentID int) er
 
 	rowsAffected, err := res.RowsAffected()
 	if err != nil {
+		if rowsAffected == 0 {
+			return fmt.Errorf("%w: error deleting comment, id %d not found: %w", ErrNotFound, commentID, err)
+		}
 		return fmt.Errorf("%w: error deleting comment id %d: %w", ErrDatabase, commentID, err)
-	}
-
-	if rowsAffected == 0 {
-		return fmt.Errorf("%w: error deleting comment, id %d not found: %w", ErrNotFound, commentID, err)
 	}
 
 	return nil
