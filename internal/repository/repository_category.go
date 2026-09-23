@@ -17,6 +17,7 @@ func NewCategoryRepository(db *sql.DB) *CategoryRepository {
 }
 
 // GetAll returns all category entities in ascending order by name.
+// It returns ErrDatabase wrapped with the underlying error if the query fails.
 func (r *CategoryRepository) GetAll(ctx context.Context) ([]model.Category, error) {
 	query := `SELECT id, name FROM categories ORDER BY name ASC`
 
@@ -56,7 +57,7 @@ func (r *CategoryRepository) GetByID(ctx context.Context, id int64) (model.Categ
 	err := r.db.QueryRowContext(ctx, query, id).Scan(&category.ID, &category.Name)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return model.Category{}, ErrNotFound
+			return model.Category{}, fmt.Errorf("%w: category with id %d", ErrNotFound, id)
 		}
 
 		return model.Category{}, fmt.Errorf("%w: %w", ErrDatabase, err)
