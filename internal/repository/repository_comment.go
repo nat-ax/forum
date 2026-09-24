@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 
 	"forum/internal/model"
@@ -18,7 +19,7 @@ func NewCommentRepository(db *sql.DB) *CommentRepository {
 	}
 }
 
-func (r *CommentRepository) CreateComment(ctx context.Context, req model.CommentReq, postID int) (model.Comment, error) {
+func (r *CommentRepository) Create(ctx context.Context, req model.CommentReq, postID int64) (model.Comment, error) {
 
 	var comment model.Comment
 
@@ -46,9 +47,9 @@ func (r *CommentRepository) CreateComment(ctx context.Context, req model.Comment
 	return comment, nil
 }
 
-func (r *CommentRepository) GetComments(ctx context.Context, postID int) ([]model.Comment, error) {
+func (r *CommentRepository) GetByPostID(ctx context.Context, postID int64) ([]model.Comment, error) {
 
-	var comments []model.Comment
+	comments := make([]model.Comment, 0)
 
 	rows, err := r.db.QueryContext(
 		ctx,
@@ -86,7 +87,7 @@ func (r *CommentRepository) GetComments(ctx context.Context, postID int) ([]mode
 	return comments, nil
 }
 
-func (r *CommentRepository) PatchComment(ctx context.Context, req model.CommentPatchReq, commentID int) (model.Comment, error) {
+func (r *CommentRepository) Patch(ctx context.Context, req model.CommentPatchReq, commentID int64) (model.Comment, error) {
 
 	var comment model.Comment
 
@@ -108,13 +109,16 @@ func (r *CommentRepository) PatchComment(ctx context.Context, req model.CommentP
 	)
 
 	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return model.Comment{}, fmt.Errorf("%w, error pathching comment id %d: %w", ErrNotFound, commentID, err)
+		}
 		return model.Comment{}, fmt.Errorf("%w, error patching comment id %d: %w", ErrDatabase, commentID, err)
 	}
 
 	return comment, nil
 }
 
-func (r *CommentRepository) DeleteComment(ctx context.Context, commentID int) error {
+func (r *CommentRepository) Delete(ctx context.Context, commentID int64) error {
 
 	res, err := r.db.ExecContext(
 		ctx,
@@ -129,12 +133,12 @@ func (r *CommentRepository) DeleteComment(ctx context.Context, commentID int) er
 
 	rowsAffected, err := res.RowsAffected()
 	if err != nil {
-		if rowsAffected == 0 {
-			return fmt.Errorf("%w: error deleting comment, id %d not found: %w", ErrNotFound, commentID, err)
-		}
 		return fmt.Errorf("%w: error deleting comment id %d: %w", ErrDatabase, commentID, err)
 	}
 
-	return nil
+	if rowsAffected == 0 {
+		return fmt.Errorf("%w: error deleting comment, id %d not found", ErrNotFound, commentID)
+	}
 
+	return nil
 }
