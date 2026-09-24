@@ -39,8 +39,8 @@ func (s *PostService) Create(ctx context.Context, req model.PostReq) (model.Post
 	if len(req.Content) > 35000 {
 		return model.Post{}, fmt.Errorf(
 			"%w: content in request too long, max 35000, current %d",
-			ErrInvalidInput,
 			len(req.Content),
+			ErrInvalidInput,
 		)
 	}
 
@@ -73,7 +73,7 @@ func (s *PostService) GetAll(ctx context.Context) ([]model.Post, error) {
 
 	posts, err := s.repo.GetAllPosts(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("%w: get all posts: %w:", ErrInternal, err)
+		return nil, fmt.Errorf("%w: get all posts: %w", ErrInternal, err)
 	}
 
 	return posts, nil
