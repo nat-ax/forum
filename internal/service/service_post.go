@@ -32,8 +32,8 @@ func (s *PostService) Create(ctx context.Context, req model.PostReq) (model.Post
 	if len(title) > 350 {
 		return model.Post{}, fmt.Errorf(
 			"%w: title in request too long, max 350, current %d",
-			ErrInvalidInput)
-			len(title),
+			ErrInvalidInput,
+			len(title))
 	}
 
 	if len(req.Content) > 35000 {
