@@ -2,7 +2,6 @@ package service
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"fmt"
 	"strings"
@@ -60,7 +59,7 @@ func (s *PostService) GetByID(ctx context.Context, id int64) (model.Post, error)
 
 	post, err := s.repo.GetPostByID(ctx, id)
 	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
+		if errors.Is(err, repository.ErrNotFound) {
 			return model.Post{}, fmt.Errorf("%w: get post by id: %w", ErrNotFound, err)
 		}
 		return model.Post{}, fmt.Errorf("%w: get post by id: %w", ErrInternal, err)
@@ -112,7 +111,7 @@ func (s *PostService) Patch(ctx context.Context, req model.PostPatchReq, id int6
 
 	post, err := s.repo.PatchPost(ctx, req, id)
 	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
+		if errors.Is(err, repository.ErrNotFound) {
 			return model.Post{}, fmt.Errorf("%w: patch post by id: %w", ErrNotFound, err)
 		}
 		return model.Post{}, fmt.Errorf("%w: patch post: %w", ErrInternal, err)
@@ -129,7 +128,7 @@ func (s *PostService) Delete(ctx context.Context, id int64) (string, error) {
 
 	title, err := s.repo.DeletePost(ctx, id)
 	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
+		if errors.Is(err, repository.ErrNotFound) {
 			return "", fmt.Errorf("%w: delete post by id: %w", ErrNotFound, err)
 		}
 		return "", fmt.Errorf("%w: delete post: %w", ErrInternal, err)
