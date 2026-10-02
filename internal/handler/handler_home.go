@@ -8,8 +8,8 @@ import (
 
 type HomeView struct {
 	BaseData
-	Categories 	[]model.Category
-	Posts		[]model.Post
+	Categories []model.Category
+	Posts      []model.Post
 }
 
 func (h *Handler) HandleHome(w http.ResponseWriter, r *http.Request) {

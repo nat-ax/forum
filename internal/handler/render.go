@@ -26,7 +26,6 @@ func (h *Handler) Render(w http.ResponseWriter, status int, tmplName string, dat
 		return
 	}
 
-
 	var buffer bytes.Buffer
 	if err := tmpl.ExecuteTemplate(&buffer, "layout", data); err != nil {
 		log.Printf("Error: failed to render template %q: %v", tmplName, err)
@@ -60,4 +59,3 @@ func (h *Handler) RenderError(w http.ResponseWriter, status int, customMessage .
 	h.Render(w, status, "error", data)
 
 }
-
