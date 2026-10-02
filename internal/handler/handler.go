@@ -44,14 +44,14 @@ func loadTemplates() (map[string]*template.Template, error) {
 
 	err500, err := template.ParseFiles(
 		"ui/template/layout.gohtml",
-		"ui/template/error500.gohtml",
+		"ui/template/error.gohtml",
 	)
 
 	if err != nil {
 		return nil, err
 	}
 
-	tmpl["error500"] = err500
+	tmpl["error"] = err500
 
 	return tmpl, nil
 }

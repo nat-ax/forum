@@ -8,7 +8,11 @@ import (
 func Router(h *handler.Handler) http.Handler {
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("GET /", h.HandleHome)
+	fs := http.FileServer(http.Dir("./ui/static/"))
+
+	mux.Handle("/static/", http.StripPrefix("/static/", fs))
+
+	mux.HandleFunc("GET /{$}", h.HandleHome)
 
 	return mux
 }
