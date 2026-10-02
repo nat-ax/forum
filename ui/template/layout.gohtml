@@ -5,15 +5,25 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Literary Lions Forum</title>
+
+        <link rel="stylesheet" href="/static/css/styles.css">
+        <link rel="stylesheet" href="/static/css/post.css">
     </head>
     <body>
-        <header>
+        <header class="nav-top-bar">
             <nav>
                 <a href="/">Literary Lions Forum</a>
             </nav>
         </header>
 
-        <main>{{template "content" .}}</main>
+        <main class="main-layout">
+            <div class="side-nav">
+                <p>Navigation</p> 
+            </div>
+            <section class="content">
+                {{template "content" .}}
+            </section>
+        </main>
 
         <footer>
             <p>&copy; 2026 Literary Lions</p>
