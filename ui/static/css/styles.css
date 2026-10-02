@@ -133,6 +133,29 @@ button {
     color: var(--ink);
 }
 
+.home-button {
+    font-family: "Instrument Serif";
+    color: white;
+    font-size: 30px;
+    text-decoration: none;
+}
+
+.create-post-button {
+    border-radius: 4px;
+    padding: 6px 12px;
+    background: #FF6614;
+    border: 1px solid #C55112;
+    font-size: 14px;
+    font-weight: regular;
+    color: white;
+}
+
+.create-post-button:hover {
+    color: white;
+    cursor: pointer;
+}
+
+
 .main-layout {
     flex: 1;
     display: flex;
