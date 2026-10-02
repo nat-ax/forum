@@ -1,0 +1,33 @@
+
+body {
+    font-family: "Arial";
+    width: screen;
+    margin: 0;
+}
+
+
+
+.nav-top-bar {
+    width: screen; 
+    height: 40px;
+    background: #B4B4B4;
+    padding: 8px;
+}
+
+.main-layout {
+    display: flex;
+    flex-direction: row;
+}
+
+.side-nav {
+    width: 20%; 
+    height: screen;
+    background: #D9D9D9;
+    border-right: 1px, solid;
+}
+
+.content {
+    width: 80%;
+    padding: 20px;
+}
+
