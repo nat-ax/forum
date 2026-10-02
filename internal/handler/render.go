@@ -26,6 +26,7 @@ func (h *Handler) Render(w http.ResponseWriter, status int, tmplName string, dat
 		return
 	}
 
+
 	var buffer bytes.Buffer
 	if err := tmpl.ExecuteTemplate(&buffer, "layout", data); err != nil {
 		log.Printf("Error: failed to render template %q: %v", tmplName, err)
@@ -57,4 +58,35 @@ func (h *Handler) RenderError(w http.ResponseWriter, status int, customMessage .
 	}
 
 	h.Render(w, status, "error", data)
+
 }
+
+//func loadTemplates() (map[string]*template.Template, error) {
+//
+//	tmpl := make(map[string]*template.Template)
+//
+//	home, err := template.ParseFiles(
+//		"ui/template/layout.gohtml",
+//		"ui/template/home.gohtml",
+//		"ui/template/post.gohtml",
+//	)
+//
+//	if err != nil {
+//		return nil, err
+//	}
+//
+//	tmpl["home"] = home
+//
+//	err500, err := template.ParseFiles(
+//		"ui/template/layout.gohtml",
+//		"ui/template/error500.gohtml",
+//	)
+//
+//	if err != nil {
+//		return nil, err
+//	}
+//
+//	tmpl["error500"] = err500
+//
+//	return tmpl, nil
+//}
