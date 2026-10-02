@@ -9,4 +9,10 @@
     <li>No categories yet.</li>
     {{end}}
 </ul>
+
+<div class="all-posts-container"> 
+    {{range .Posts}}  
+        {{template "post" .}} 
+    {{end}}
+</div>
 {{end}}
