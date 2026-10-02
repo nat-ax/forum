@@ -61,32 +61,3 @@ func (h *Handler) RenderError(w http.ResponseWriter, status int, customMessage .
 
 }
 
-//func loadTemplates() (map[string]*template.Template, error) {
-//
-//	tmpl := make(map[string]*template.Template)
-//
-//	home, err := template.ParseFiles(
-//		"ui/template/layout.gohtml",
-//		"ui/template/home.gohtml",
-//		"ui/template/post.gohtml",
-//	)
-//
-//	if err != nil {
-//		return nil, err
-//	}
-//
-//	tmpl["home"] = home
-//
-//	err500, err := template.ParseFiles(
-//		"ui/template/layout.gohtml",
-//		"ui/template/error500.gohtml",
-//	)
-//
-//	if err != nil {
-//		return nil, err
-//	}
-//
-//	tmpl["error500"] = err500
-//
-//	return tmpl, nil
-//}
