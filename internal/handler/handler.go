@@ -12,23 +12,46 @@ type Handler struct {
 }
 
 func NewHandler(s *service.Service) *Handler {
-	templateNames := []string{"home", "error"} // TODO: add template names here, except base template "layout"
 
-	tmpl := make(map[string]*template.Template)
 	var err error
 
-	for _, name := range templateNames {
-		tmpl[name], err = template.ParseFiles(
-			"ui/template/layout.gohtml",
-			"ui/template/"+name+".gohtml",
-		)
-		if err != nil {
-			log.Printf("Error: %s template: %v", name, err)
-		}
+	tmpl, err := loadTemplates()
+	if err != nil {
+		log.Fatal(err)
 	}
 
 	return &Handler{
 		service:  s,
 		template: tmpl,
 	}
+}
+
+func loadTemplates() (map[string]*template.Template, error) {
+
+	tmpl := make(map[string]*template.Template)
+
+	home, err := template.ParseFiles(
+		"ui/template/layout.gohtml",
+		"ui/template/home.gohtml",
+		"ui/template/post.gohtml",
+	)
+
+	if err != nil {
+		return nil, err
+	}
+
+	tmpl["home"] = home
+
+	err500, err := template.ParseFiles(
+		"ui/template/layout.gohtml",
+		"ui/template/error500.gohtml",
+	)
+
+	if err != nil {
+		return nil, err
+	}
+
+	tmpl["error500"] = err500
+
+	return tmpl, nil
 }
