@@ -22,10 +22,10 @@ func validateID(id int64) error {
 func validateUsername(username string) (string, error) {
 	username = strings.TrimSpace(username)
 	if username == "" {
-		return "", fmt.Errorf("%w: empty username", ErrInvalidInput)
+		return "", fmt.Errorf("%w: cannot be empty", ErrInvalidUsername)
 	}
 	if len(username) > 36 {
-		return "", fmt.Errorf("%w: username is too long", ErrInvalidInput)
+		return "", fmt.Errorf("%w: cannot exceed 36 characters", ErrInvalidUsername)
 	}
 
 	return username, nil
@@ -37,14 +37,14 @@ func validateUsername(username string) (string, error) {
 func validateEmail(email string) (string, error) {
 	email = strings.TrimSpace(email)
 	if email == "" {
-		return "", fmt.Errorf("%w: empty email", ErrInvalidInput)
+		return "", fmt.Errorf("%w: cannot be empty", ErrInvalidEmail)
 	}
 	if len(email) > 254 {
-		return "", fmt.Errorf("%w: email is too long", ErrInvalidInput)
+		return "", fmt.Errorf("%w: cannot exceed 254 characters", ErrInvalidEmail)
 	}
 	parsed, err := mail.ParseAddress(email)
 	if err != nil || parsed.Address != email {
-		return "", fmt.Errorf("%w: invalid email address", ErrInvalidInput)
+		return "", fmt.Errorf("%w: format is invalid", ErrInvalidEmail)
 	}
 
 	return email, nil
