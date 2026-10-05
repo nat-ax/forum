@@ -8,3 +8,8 @@ type User struct {
 	Username  string
 	CreatedAt time.Time
 }
+
+type CreateUser struct {
+	Email    string
+	Username string
+}

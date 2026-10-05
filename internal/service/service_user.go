@@ -16,6 +16,37 @@ func NewUserService(userRepo *repository.UserRepository) *UserService {
 	return &UserService{userRepo}
 }
 
+// Create creates a new unique user.
+// It returns ErrInvalidInput if username or email is invalid,
+// ErrConflict (or ErrEmailConflict/ErrUsernameConflict) if already taken,
+// or ErrInternal if creation fails.
+func (s *UserService) Create(ctx context.Context, input model.CreateUser) (int64, error) {
+	username, err := validateUsername(input.Username)
+	if err != nil {
+		return 0, fmt.Errorf("create user: %w", err)
+	}
+
+	email, err := validateEmail(input.Email)
+	if err != nil {
+		return 0, fmt.Errorf("create user: %w", err)
+	}
+
+	id, err := s.user.Create(ctx, email, username)
+	if err != nil {
+		switch {
+		case errors.Is(err, repository.ErrEmailConflict):
+			return 0, fmt.Errorf("create user: %w", ErrEmailConflict)
+		case errors.Is(err, repository.ErrUsernameConflict):
+			return 0, fmt.Errorf("create user: %w", ErrUsernameConflict)
+		case errors.Is(err, repository.ErrConflict):
+			return 0, fmt.Errorf("%w: create user: %w", ErrConflict, err)
+		}
+		return 0, fmt.Errorf("%w: create user: %w", ErrInternal, err)
+	}
+
+	return id, nil
+}
+
 // GetByID retrieves a user by ID.
 // It returns ErrInvalidInput if id <= 0,
 // ErrNotFound if the user does not exist,
