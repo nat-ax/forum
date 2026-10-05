@@ -66,3 +66,23 @@ func (s *UserService) GetByID(ctx context.Context, id int64) (model.User, error)
 
 	return user, nil
 }
+
+// Delete removes a user by id.
+// It returns ErrInvalidInput if id is not a positive integer,
+// ErrNotFound if the user does not exist,
+// or ErrInternal wrapped with the underlying error if deletion fails.
+func (s *UserService) Delete(ctx context.Context, id int64) error {
+	if err := validateID(id); err != nil {
+		return fmt.Errorf("delete user: %w", err)
+	}
+
+	err := s.user.Delete(ctx, id)
+	if err != nil {
+		if errors.Is(err, repository.ErrNotFound) {
+			return fmt.Errorf("%w: user with id %d", ErrNotFound, id)
+		}
+		return fmt.Errorf("%w: delete user with id %d: %w", ErrInternal, id, err)
+	}
+
+	return nil
+}
