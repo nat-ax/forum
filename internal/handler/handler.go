@@ -12,7 +12,7 @@ type Handler struct {
 }
 
 func NewHandler(s *service.Service) *Handler {
-	templateNames := []string{"home", "error"} // TODO: add template names here, except base template "layout"
+	templateNames := []string{"home", "error", "register"} // TODO: add template names here, except base template "layout"
 
 	tmpl := make(map[string]*template.Template)
 	var err error
