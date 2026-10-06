@@ -16,9 +16,8 @@ func validateID(id int64) error {
 	return nil
 }
 
-// validateUsername checks the given id validity.
-// It returns trimmed username
-// or ErrInvalidInput if username is invalid.
+// validateUsername returns trimmed username
+// or ErrInvalidUsername if username is not 1-36 characters long.
 func validateUsername(username string) (string, error) {
 	username = strings.TrimSpace(username)
 	if username == "" {
@@ -31,9 +30,8 @@ func validateUsername(username string) (string, error) {
 	return username, nil
 }
 
-// validateEmail checks the given id validity.
-// It returns trimmed email
-// or ErrInvalidInput if email is invalid.
+// validateEmail returns trimmed email
+// or ErrInvalidEmail if email exceeds 254 characters or its format is invalid.
 func validateEmail(email string) (string, error) {
 	email = strings.TrimSpace(email)
 	if email == "" {
