@@ -14,6 +14,10 @@ type CreateUser struct {
 	Username string
 }
 
+type LoginUser struct {
+	Email string
+}
+
 type UserProfile struct {
 	Email     string
 	Username  string
