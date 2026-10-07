@@ -97,6 +97,46 @@ func (r *PostRepository) GetPostByID(ctx context.Context, id int64) (model.Post,
 
 }
 
+func (r *PostRepository) GetByCategory(ctx context.Context, categoryID int64) ([]model.Post, error) {
+
+	var posts []model.Post
+
+	query := `
+	SELECT p.id, p.title, p.content, p.created_at 
+	FROM posts p 
+	JOIN posts_category pc 
+	ON pc.post_id = p.id
+	WHERE pc.category_id = ?
+	`
+	rows, err := r.db.QueryContext(
+	ctx, 
+	query,
+	categoryID,
+	)
+
+	if err != nil {
+		return nil, fmt.Errorf("%w: Error fetching posts by categoryID: %d: %w", ErrDatabase, categoryID, err)
+	}
+
+	for rows.Next() {
+		var post model.Post	
+
+		err := rows.Scan(
+		&post.ID,
+		&post.Title,
+		&post.Content,
+		&post.CreatedAt,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("%w: Error fetching posts by categoryID: %d: %w", ErrDatabase, categoryID, err)
+		}
+
+		posts = append(posts, post)
+	}
+
+	return posts, nil
+}
+
 func (r *PostRepository) GetAllPosts(ctx context.Context) ([]model.Post, error) {
 
 	rows, err := r.db.QueryContext(
