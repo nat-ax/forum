@@ -109,9 +109,9 @@ func (r *PostRepository) GetByCategory(ctx context.Context, categoryID int64) ([
 	WHERE pc.category_id = ?
 	`
 	rows, err := r.db.QueryContext(
-	ctx, 
-	query,
-	categoryID,
+		ctx,
+		query,
+		categoryID,
 	)
 
 	if err != nil {
@@ -119,13 +119,13 @@ func (r *PostRepository) GetByCategory(ctx context.Context, categoryID int64) ([
 	}
 
 	for rows.Next() {
-		var post model.Post	
+		var post model.Post
 
 		err := rows.Scan(
-		&post.ID,
-		&post.Title,
-		&post.Content,
-		&post.CreatedAt,
+			&post.ID,
+			&post.Title,
+			&post.Content,
+			&post.CreatedAt,
 		)
 		if err != nil {
 			return nil, fmt.Errorf("%w: Error fetching posts by categoryID: %d: %w", ErrDatabase, categoryID, err)
