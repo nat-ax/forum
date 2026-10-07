@@ -34,7 +34,7 @@ func validateUsername(username string) (string, error) {
 // validateEmail returns trimmed email
 // or ErrInvalidEmail if email exceeds 254 characters or its format is invalid.
 func validateEmail(email string) (string, error) {
-	email = strings.TrimSpace(email)
+	email = strings.ToLower(strings.TrimSpace(email))
 	if email == "" {
 		return "", fmt.Errorf("%w: cannot be empty", ErrInvalidEmail)
 	}
