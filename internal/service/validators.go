@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/mail"
 	"strings"
+	"unicode/utf8"
 )
 
 // validateID checks the given id validity.
@@ -23,7 +24,7 @@ func validateUsername(username string) (string, error) {
 	if username == "" {
 		return "", fmt.Errorf("%w: cannot be empty", ErrInvalidUsername)
 	}
-	if len(username) > 36 {
+	if utf8.RuneCountInString(username) > 36 {
 		return "", fmt.Errorf("%w: cannot exceed 36 characters", ErrInvalidUsername)
 	}
 
