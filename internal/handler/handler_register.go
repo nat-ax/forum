@@ -18,6 +18,13 @@ type RegisterView struct {
 
 // HandleRegisterPage renders the registration page.
 func (h *Handler) HandleRegisterPage(w http.ResponseWriter, r *http.Request) {
+	// TODO: Update when Auth&Session is ready
+	if cookie, err := r.Cookie("session_token"); err == nil {
+		if ownerID, err := strconv.ParseInt(cookie.Value, 10, 64); err == nil && ownerID > 0 {
+			http.Redirect(w, r, "/", http.StatusSeeOther)
+			return
+		}
+	}
 	h.Render(w, http.StatusOK, "register", &RegisterView{})
 }
 
