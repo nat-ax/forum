@@ -32,8 +32,8 @@ func (s *CategoryService) GetAll(ctx context.Context) ([]model.Category, error) 
 // ErrNotFound if no category with the specified ID exists,
 // or ErrInternal wrapped with the underlying error if get category fails.
 func (s *CategoryService) GetByID(ctx context.Context, id int64) (model.Category, error) {
-	if id <= 0 {
-		return model.Category{}, fmt.Errorf("%w: category id must be positive integer, got %d", ErrInvalidInput, id)
+	if err := validateID(id); err != nil {
+		return model.Category{}, fmt.Errorf("get category: %w", err)
 	}
 
 	category, err := s.category.GetByID(ctx, id)
@@ -41,7 +41,7 @@ func (s *CategoryService) GetByID(ctx context.Context, id int64) (model.Category
 		if errors.Is(err, repository.ErrNotFound) {
 			return model.Category{}, fmt.Errorf("%w: category with id %d", ErrNotFound, id)
 		}
-		return model.Category{}, fmt.Errorf("%w: get category id %d: %w", ErrInternal, id, err)
+		return model.Category{}, fmt.Errorf("%w: get category by id %d: %w", ErrInternal, id, err)
 	}
 
 	return category, nil
