@@ -4,6 +4,7 @@ import (
 	"forum/internal/service"
 	"html/template"
 	"log"
+	"fmt"
 )
 
 type Handler struct {
@@ -36,13 +37,17 @@ func loadTemplates() (map[string]*template.Template, error) {
 		"ui/template/post.gohtml",
 	)
 
+	if err != nil {
+		return nil, fmt.Errorf("error parsing home template: %w", err)
+	}
+
 	post, err := template.ParseFiles(
 		"ui/template/layout.gohtml",
 		"ui/template/postpage.gohtml",
 	)
 
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("error parsing post template: %w", err)
 	}
 
 	tmpl["home"] = home
