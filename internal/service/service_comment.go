@@ -27,6 +27,9 @@ func (s *CommentService) Create(ctx context.Context, req model.CommentReq, postI
 
 	comment, err := s.repo.Create(ctx, req, postID)
 	if err != nil {
+		if errors.Is(err, repository.ErrNotFound) {
+			return model.Comment{}, fmt.Errorf("%w: create comment, post ID %d not found: %w", ErrNotFound, postID, err)
+		}
 		return model.Comment{}, fmt.Errorf("%w: create comment %w", ErrInternal, err)
 	}
 
@@ -41,7 +44,7 @@ func (s *CommentService) GetByPostID(ctx context.Context, postID int64) ([]model
 
 	comments, err := s.repo.GetByPostID(ctx, postID)
 	if err != nil {
-		return nil, fmt.Errorf("%w: create comment %w", ErrInternal, err)
+		return nil, fmt.Errorf("%w: get comment %w", ErrInternal, err)
 	}
 
 	return comments, nil
@@ -58,7 +61,7 @@ func (s *CommentService) Patch(ctx context.Context, req model.CommentPatchReq, c
 		if errors.Is(err, repository.ErrNotFound) {
 			return model.Comment{}, fmt.Errorf("%w: get post by id: %w", ErrNotFound, err)
 		}
-		return model.Comment{}, fmt.Errorf("%w: create comment %w", ErrInternal, err)
+		return model.Comment{}, fmt.Errorf("%w: patch comment %w", ErrInternal, err)
 	}
 
 	return comment, nil
@@ -75,7 +78,7 @@ func (s *CommentService) Delete(ctx context.Context, commentID int64) error {
 		if errors.Is(err, repository.ErrNotFound) {
 			return fmt.Errorf("%w: get post by id: %w", ErrNotFound, err)
 		}
-		return fmt.Errorf("%w: create comment %w", ErrInternal, err)
+		return fmt.Errorf("%w: delete comment %w", ErrInternal, err)
 	}
 
 	return nil
