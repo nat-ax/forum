@@ -5,7 +5,6 @@ import (
 	"forum/internal/service"
 	"html/template"
 	"log"
-	"fmt"
 )
 
 type Handler struct {
