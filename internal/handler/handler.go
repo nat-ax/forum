@@ -1,10 +1,10 @@
 package handler
 
 import (
+	"fmt"
 	"forum/internal/service"
 	"html/template"
 	"log"
-	"fmt"
 )
 
 type Handler struct {
