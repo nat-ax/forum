@@ -36,11 +36,6 @@ func loadTemplates() (map[string]*template.Template, error) {
 		"ui/template/home.gohtml",
 	)
 
-	post, err := template.ParseFiles(
-		"ui/template/layout.gohtml",
-		"ui/template/postpage.gohtml",
-	)
-
 	if err != nil {
 		return nil, fmt.Errorf("error parsing home template: %w", err)
 	}
