@@ -1,6 +1,4 @@
 {{define "content"}}
-<h2>Hello, Literary Lions!</h2>
-<p>Test data. Replace when ready.</p>
 <h3>Categories</h3>
 <ul>
     {{range .Categories}}
@@ -9,4 +7,10 @@
     <li>No categories yet.</li>
     {{end}}
 </ul>
+
+<div class="all-posts-container"> 
+    {{range .Posts}}  
+        {{template "post" .}} 
+    {{end}}
+</div>
 {{end}}

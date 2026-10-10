@@ -57,4 +57,5 @@ func (h *Handler) RenderError(w http.ResponseWriter, status int, customMessage .
 	}
 
 	h.Render(w, status, "error", data)
+
 }
