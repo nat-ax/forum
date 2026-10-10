@@ -1,0 +1,40 @@
+{{define "content"}}
+<div>
+    <h2>Welcome to Literary Lions Forum!</h2>
+    <p>Create an account to participate in discussions.</p>
+
+    {{if .Error}}
+    <div>
+        <p>{{.Error}}</p>
+    </div>
+    {{end}}
+
+    <form action="/register" method="POST">
+        <div>
+            <label for="username">Username</label>
+            <input
+                type="text"
+                id="username"
+                name="username"
+                placeholder="Enter username"
+                value="{{.Data.Username}}"
+                required
+            />
+        </div>
+
+        <div>
+            <label for="email">Email</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="Enter your email address"
+                value="{{.Data.Email}}"
+                required
+            />
+        </div>
+
+        <button type="submit">Register</button>
+    </form>
+</div>
+{{end}}
