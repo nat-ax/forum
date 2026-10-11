@@ -4,32 +4,40 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="theme-color" content="#f8f6f2" />
         <title>Literary Lions Forum</title>
-
+        <link rel="preload" href="/static/fonts/cubao-free.ttf" as="font" type="font/ttf" crossorigin>
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-
+        <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="/static/css/styles.css">
-        <link rel="stylesheet" href="/static/css/post.css">
     </head>
     <body>
-        <header class="nav-top-bar">
-                <a class="home-button" href="/">Literary Lions Forum</a>
-                <button class="create-post-button">+ Create Post</button>
-        </header>
-
-        <main class="main-layout">
-            <div class="side-nav">
-            </div>
-            <section class="content">
+        <a class="skip-link" href="#main">Skip to content</a>
+        <div class="site-shell">
+            <header class="nav-top-bar">
+                <nav class="primary-nav" aria-label="Main navigation">
+                    <a href="/">Home</a>
+                    <a href="/#categories">Categories</a>
+                    <a href="/posts">Posts</a>
+                    <button type="button" disabled title="Login is coming soon">Login</button>
+                    <button type="button" disabled title="Profile is coming soon">Profile</button>
+                </nav>
+                <button class="search-button" type="button" disabled aria-label="Search (coming soon)" title="Search is coming soon">
+                    <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+                        <circle cx="10.5" cy="10.5" r="6.5"></circle>
+                        <path d="m16 16 5 5"></path>
+                    </svg>
+                </button>
+            </header>
+            <main id="main" class="main-layout">
+                <h1 id="page-title" class="page-title">Literary Lions</h1>
                 {{template "content" .}}
-            </section>
-        </main>
-
-        <footer>
-            <p>&copy; 2026 Literary Lions</p>
-        </footer>
+            </main>
+            <footer class="site-footer">
+                <p>&copy; 2026 Literary Lions</p>
+            </footer>
+        </div>
     </body>
 </html>
 {{end}}

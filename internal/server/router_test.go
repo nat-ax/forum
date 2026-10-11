@@ -1,0 +1,54 @@
+package server
+
+import (
+	"forum/internal/database"
+	"forum/internal/handler"
+	"forum/internal/repository"
+	"forum/internal/service"
+	"net/http"
+	"net/http/httptest"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestHomeAndPostsNavigation(t *testing.T) {
+	t.Chdir("../..")
+	db, err := database.Connect(filepath.Join(t.TempDir(), "forum.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	if _, err := db.Exec(`INSERT INTO posts (id, title, content) VALUES (1, 'A reading note <script>alert(1)</script>', 'Example content')`); err != nil {
+		t.Fatal(err)
+	}
+	router := Router(handler.NewHandler(service.NewService(repository.NewRepository(db))))
+
+	cases := []struct {
+		path     string
+		status   int
+		contains string
+	}{
+		{"/", http.StatusOK, "/posts?category=1"},
+		{"/posts", http.StatusOK, "A reading note &lt;script&gt;alert(1)&lt;/script&gt;"},
+		{"/posts?category=1", http.StatusOK, `class="selected-category">Book`},
+		{"/posts?category=999", http.StatusNotFound, "Page not found"},
+		{"/posts?category=invalid", http.StatusBadRequest, "Invalid category"},
+		{"/posts?category=", http.StatusBadRequest, "Invalid category"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.path, func(t *testing.T) {
+			response := httptest.NewRecorder()
+			router.ServeHTTP(response, httptest.NewRequest("GET", tc.path, nil))
+			if response.Code != tc.status {
+				t.Errorf("status = %d, want %d", response.Code, tc.status)
+			}
+			if !strings.Contains(response.Body.String(), tc.contains) {
+				t.Errorf("response missing %q", tc.contains)
+			}
+			if tc.path == "/" && strings.Contains(response.Body.String(), "A reading note") {
+				t.Error("home should not include the posts list")
+			}
+		})
+	}
+}

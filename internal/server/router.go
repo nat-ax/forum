@@ -13,6 +13,7 @@ func Router(h *handler.Handler) http.Handler {
 	mux.Handle("/static/", http.StripPrefix("/static/", fs))
 
 	mux.HandleFunc("GET /{$}", h.HandleHome)
+	mux.HandleFunc("GET /posts", h.HandlePosts)
 
 	mux.HandleFunc("GET /register", h.HandleRegisterPage)
 	mux.HandleFunc("POST /register", h.HandleRegisterSubmit)
