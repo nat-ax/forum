@@ -16,8 +16,15 @@ type PostsView struct {
 	Posts            []model.Post
 }
 
-// HandlePosts renders the posts list with an optional category heading.
+type PostView struct {
+	BaseData
+	Post     model.Post
+	Comments []model.Comment
+}
+
+// HandlePosts renders a post detail when an ID is provided, or the posts list.
 func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
+<<<<<<< HEAD
 	query := r.URL.Query()
 	var categoryID int64
 	if query.Has("category") {
@@ -32,12 +39,33 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 	var selectedCategory *model.Category
 	if categoryID > 0 {
 		category, err := h.service.Category.GetByID(r.Context(), categoryID)
+=======
+	if rawID, exists := r.URL.Query()["id"]; exists {
+		id, err := strconv.ParseInt(rawID[0], 10, 64)
+		if err != nil || id <= 0 {
+			h.RenderError(w, http.StatusBadRequest, "Invalid post")
+			return
+		}
+		post, err := h.service.Post.GetByID(r.Context(), id)
+>>>>>>> 0b94727 (feat: initialize post page)
 		if err != nil {
 			h.renderPostsError(w, err)
 			return
 		}
+<<<<<<< HEAD
 		selectedCategory = &category
 	}
+=======
+		comments, err := h.service.Comment.GetByPostID(r.Context(), id)
+		if err != nil {
+			h.renderPostsError(w, err)
+			return
+		}
+		h.Render(w, http.StatusOK, "post", &PostView{Post: post, Comments: comments})
+		return
+	}
+
+>>>>>>> 0b94727 (feat: initialize post page)
 	categories, err := h.service.Category.GetAll(r.Context())
 	if err != nil {
 		h.renderPostsError(w, err)
