@@ -64,10 +64,12 @@
             <ul class="post-title-list">
                 {{range .Posts}}
                     <li class="post-row">
-                        <a class="post-title-link" aria-disabled="true" title="Post details are coming soon">{{.Title}}</a>
-                        <div class="post-reactions" role="group" aria-label="Reactions to {{.Title}}">
-                            <button class="reaction-button" type="button" disabled aria-label="Like {{.Title}}" title="Post reactions are coming soon">Like</button>
-                            <button class="reaction-button" type="button" disabled aria-label="Dislike {{.Title}}" title="Post reactions are coming soon">Dislike</button>
+                        <div class="post-title-heading">
+                            <a class="post-title-link" aria-disabled="true" title="Post details are coming soon">{{.Title}}</a>
+                        </div>
+                        <div class="post-meta">
+                            <p class="post-stats">By — · — comments · — likes</p>
+                            <span class="post-date">last updated —</span>
                         </div>
                     </li>
                 {{else}}

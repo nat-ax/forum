@@ -440,45 +440,69 @@ button {
 }
 
 .posts-section {
-    min-height: 320px;
-    padding-top: 6px;
+    min-height: 256px;
+    padding-top: 5px;
 }
 
 .selected-category {
-    margin: 0 0 24px;
-    font: 400 42px/1.1 var(--display);
+    margin: 0 0 12px;
+    font: 400 30px/1.1 var(--display);
     text-transform: uppercase;
 }
 
 .post-title-list {
+    width: 75%;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
 .post-row {
-    display: flex;
-    align-items: baseline;
-    gap: 18px;
-    padding: 9px 0;
+    padding: 6px 10px 6px;
+    border-bottom: 0.8px solid #1e231f38;
 }
 
-.post-row::before {
+.post-title-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.post-title-heading::before {
     content: "•";
     flex-shrink: 0;
-    font-size: 22px;
+    font-size: 16px;
 }
 
 .post-title-link {
     min-width: 0;
-    font: 700 28px/1.2 var(--nav);
+    font: 700 23px/1.2 var(--nav);
     letter-spacing: 2px;
-    text-underline-offset: 4px;
+    text-decoration: none;
     overflow-wrap: anywhere;
 }
 
 .post-title-link:hover {
     color: var(--clay);
+}
+
+.post-meta {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 5px 16px;
+    margin-top: 4px;
+    padding-left: 3px;
+    color: #8a8a8a;
+    font: 12px/1.4 Arial, sans-serif;
+}
+
+.post-stats {
+    margin: 0;
+}
+
+.post-date {
+    white-space: nowrap;
 }
 
 .post-reactions {
@@ -505,7 +529,7 @@ button {
 
 .empty-state {
     list-style: none;
-    font: 24px "Instrument Serif", Georgia, serif;
+    font: 19px "Instrument Serif", Georgia, serif;
 }
 
 .post-title-list:has(.empty-state) {
@@ -627,13 +651,20 @@ button {
     }
 
     .post-row {
-        flex-wrap: wrap;
-        gap: 8px;
+        padding: 9px 5px 7px;
+    }
+
+    .post-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        font-size: 12px;
     }
 
     .post-title-link {
         flex: 1;
-        font-size: 24px;
+        font-size: 18px;
+        letter-spacing: 1.4px;
     }
 
     .post-reactions {
@@ -642,7 +673,7 @@ button {
     }
 
     .selected-category {
-        font-size: 34px;
+        font-size: 25px;
     }
 }
 
