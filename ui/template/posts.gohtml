@@ -69,7 +69,9 @@
                         </div>
                         <div class="post-meta">
                             <p class="post-stats">By — · — comments · — likes</p>
-                            <span class="post-date">last updated —</span>
+                            <span class="post-date">
+                                created at <time datetime="{{.CreatedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{.CreatedAt.Format "Jan 2, 2006 15:04"}}</time>
+                            </span>
                         </div>
                     </li>
                 {{else}}
