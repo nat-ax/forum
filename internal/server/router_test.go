@@ -12,6 +12,33 @@ import (
 	"testing"
 )
 
+func TestPostsValidatesCategoryBeforeDatabaseAccess(t *testing.T) {
+	t.Chdir("../..")
+	db, err := database.Connect(filepath.Join(t.TempDir(), "forum.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A closed database makes any query fail, so invalid input must be rejected first.
+	if err := db.Close(); err != nil {
+		t.Fatal(err)
+	}
+	router := Router(handler.NewHandler(service.NewService(repository.NewRepository(db))))
+
+	for _, category := range []string{"", "invalid", "0", "-1", "9223372036854775808"} {
+		t.Run("category="+category, func(t *testing.T) {
+			response := httptest.NewRecorder()
+			request := httptest.NewRequest(http.MethodGet, "/posts?category="+category, nil)
+			router.ServeHTTP(response, request)
+			if response.Code != http.StatusBadRequest {
+				t.Errorf("status = %d, want %d", response.Code, http.StatusBadRequest)
+			}
+			if !strings.Contains(response.Body.String(), "Invalid category") {
+				t.Error("response missing category validation error")
+			}
+		})
+	}
+}
+
 func TestHomeAndPostsNavigation(t *testing.T) {
 	t.Chdir("../..")
 	db, err := database.Connect(filepath.Join(t.TempDir(), "forum.db"))

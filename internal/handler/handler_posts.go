@@ -18,29 +18,40 @@ type PostsView struct {
 
 // HandlePosts renders the posts list with an optional category heading.
 func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
+	query := r.URL.Query()
+	var categoryID int64
+	if query.Has("category") {
+		id, err := strconv.ParseInt(query.Get("category"), 10, 64)
+		if err != nil || id <= 0 {
+			h.RenderError(w, http.StatusBadRequest, "Invalid category")
+			return
+		}
+		categoryID = id
+	}
+
+	var selectedCategory *model.Category
+	if categoryID > 0 {
+		category, err := h.service.Category.GetByID(r.Context(), categoryID)
+		if err != nil {
+			h.renderPostsError(w, err)
+			return
+		}
+		selectedCategory = &category
+	}
 	categories, err := h.service.Category.GetAll(r.Context())
 	if err != nil {
 		h.renderPostsError(w, err)
 		return
 	}
-	data := &PostsView{Categories: categories}
-	if rawID, exists := r.URL.Query()["category"]; exists {
-		id, err := strconv.ParseInt(rawID[0], 10, 64)
-		if err != nil || id <= 0 {
-			h.RenderError(w, http.StatusBadRequest, "Invalid category")
-			return
-		}
-		category, err := h.service.Category.GetByID(r.Context(), id)
-		if err != nil {
-			h.renderPostsError(w, err)
-			return
-		}
-		data.SelectedCategory = &category
-	}
-	data.Posts, err = h.service.Post.GetAll(r.Context())
+	posts, err := h.service.Post.GetAll(r.Context())
 	if err != nil {
 		h.renderPostsError(w, err)
 		return
+	}
+	data := &PostsView{
+		Categories:       categories,
+		SelectedCategory: selectedCategory,
+		Posts:            posts,
 	}
 	h.Render(w, http.StatusOK, "posts", data)
 }
