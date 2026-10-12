@@ -450,6 +450,111 @@ button {
     text-transform: uppercase;
 }
 
+.posts-section-heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px 32px;
+    margin-bottom: 24px;
+}
+
+.posts-section-heading .selected-category {
+    margin-bottom: 0;
+}
+
+.create-post-link {
+    padding: 8px 18px;
+    border: 1px solid #8e6b5e50;
+    border-radius: 8px;
+    background: #18201980;
+    color: var(--paper);
+    font: 700 18px var(--nav);
+    letter-spacing: 1px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.create-post-link:hover {
+    border-color: var(--clay);
+    background: #182019a6;
+}
+
+.create-post-page {
+    padding-top: 48px;
+}
+
+.post-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.post-field-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.post-title-input,
+.post-content-input {
+    width: 100%;
+    min-width: 0;
+    padding: 20px 28px;
+    border: 1px solid #ffffff60;
+    border-radius: 32px;
+    background: #fffdf9bd;
+    color: var(--ink);
+    font: 700 26px/1.4 var(--nav);
+    letter-spacing: 2px;
+}
+
+.post-title-input::placeholder,
+.post-content-input::placeholder {
+    color: #757575;
+    font: 18px/1.4 "Instrument Serif", Georgia, serif;
+    letter-spacing: normal;
+    opacity: 1;
+}
+
+.post-title-input {
+    min-height: 58px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+.post-content-input {
+    min-height: 280px;
+    resize: vertical;
+}
+
+.post-form-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.post-submit-button {
+    opacity: .5;
+    cursor: pointer;
+}
+
+.post-submit-button:hover {
+    opacity: .75;
+}
+
+.post-form-error {
+    margin: 0;
+    padding: 12px 20px;
+    border: 1px solid #8e6b5e60;
+    border-radius: 12px;
+    background: #fffdf9e6;
+    color: #794531;
+    font: 15px/1.5 Arial, sans-serif;
+}
+
 .post-title-list {
     width: 75%;
     margin: 0;
@@ -674,7 +779,8 @@ button {
     font: 18px/1.4 "Instrument Serif", Georgia, serif;
 }
 
-.comment-send {
+.comment-send,
+.post-submit-button {
     padding: 9px 16px;
     border: 0;
     border-radius: 5px;
@@ -775,6 +881,17 @@ button {
 
     .posts-page {
         padding: 0 7% 40px;
+    }
+
+    .create-post-page {
+        padding-top: 32px;
+    }
+
+    .post-title-input,
+    .post-content-input {
+        padding: 16px 20px;
+        border-radius: 24px;
+        font-size: 22px;
     }
 
     .filter-section {
