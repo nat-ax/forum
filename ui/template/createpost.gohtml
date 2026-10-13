@@ -6,6 +6,32 @@
             {{end}}
             <label class="post-field-label" for="new-post-title">Post title</label>
             <input class="post-title-input" id="new-post-title" name="title" type="text" placeholder="enter title…" value="{{.Data.Title}}" maxlength="350" required>
+            <fieldset class="post-category-picker" aria-describedby="post-category-hint" disabled>
+                <legend>Categories</legend>
+                <p id="post-category-hint">Category selection is coming soon.</p>
+                <div class="post-category-options">
+                    <label class="post-category-option">
+                        <input type="checkbox">
+                        <span>Book</span>
+                    </label>
+                    <label class="post-category-option">
+                        <input type="checkbox">
+                        <span>Genre</span>
+                    </label>
+                    <label class="post-category-option">
+                        <input type="checkbox">
+                        <span>In-depth Analysis</span>
+                    </label>
+                    <label class="post-category-option">
+                        <input type="checkbox">
+                        <span>Character Study</span>
+                    </label>
+                    <label class="post-category-option">
+                        <input type="checkbox">
+                        <span>Author Interview</span>
+                    </label>
+                </div>
+            </fieldset>
             <label class="post-field-label" for="new-post-content">Post content</label>
             <textarea class="post-content-input" id="new-post-content" name="content" placeholder="enter content…" rows="7" maxlength="35000" required>{{.Data.Content}}</textarea>
             <div class="post-form-actions">

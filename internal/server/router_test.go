@@ -12,7 +12,6 @@ import (
 	"testing"
 )
 
-<<<<<<< HEAD
 func TestPostsValidatesCategoryBeforeDatabaseAccess(t *testing.T) {
 	t.Chdir("../..")
 	db, err := database.Connect(filepath.Join(t.TempDir(), "forum.db"))
@@ -41,9 +40,6 @@ func TestPostsValidatesCategoryBeforeDatabaseAccess(t *testing.T) {
 }
 
 func TestHomeAndPostsNavigation(t *testing.T) {
-=======
-func TestPageNavigation(t *testing.T) {
->>>>>>> 0b94727 (feat: initialize post page)
 	t.Chdir("../..")
 	db, err := database.Connect(filepath.Join(t.TempDir(), "forum.db"))
 	if err != nil {

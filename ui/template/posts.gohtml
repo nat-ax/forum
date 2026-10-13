@@ -67,21 +67,14 @@
             <ul class="post-title-list">
                 {{range .Posts}}
                     <li class="post-row">
-<<<<<<< HEAD
                         <div class="post-title-heading">
-                            <a class="post-title-link" aria-disabled="true" title="Post details are coming soon">{{.Title}}</a>
+                            <a class="post-title-link" href="/posts?id={{.ID}}">{{.Title}}</a>
                         </div>
                         <div class="post-meta">
                             <p class="post-stats">By — · — comments · — likes</p>
                             <span class="post-date">
                                 created at <time datetime="{{.CreatedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{.CreatedAt.Format "Jan 2, 2006 15:04"}}</time>
                             </span>
-=======
-                        <a class="post-title-link" href="/posts?id={{.ID}}">{{.Title}}</a>
-                        <div class="post-reactions" role="group" aria-label="Reactions to {{.Title}}">
-                            <button class="reaction-button" type="button" disabled aria-label="Like {{.Title}}" title="Post reactions are coming soon">Like</button>
-                            <button class="reaction-button" type="button" disabled aria-label="Dislike {{.Title}}" title="Post reactions are coming soon">Dislike</button>
->>>>>>> 0b94727 (feat: initialize post page)
                         </div>
                     </li>
                 {{else}}
