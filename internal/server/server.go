@@ -14,7 +14,10 @@ import (
 func Run(cfg *config.Config, db *sql.DB) error {
 	repo := repository.NewRepository(db)
 	svc := service.NewService(repo)
-	handlers := handler.NewHandler(svc)
+	handlers, err := handler.NewHandler(svc)
+	if err != nil {
+		return err
+	}
 
 	server := &http.Server{
 		Addr:              ":" + cfg.Port,
