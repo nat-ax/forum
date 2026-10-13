@@ -4,6 +4,7 @@ import (
 	"forum/internal/model"
 	"log"
 	"net/http"
+	"strconv"
 )
 
 type HomeView struct {
@@ -12,9 +13,12 @@ type HomeView struct {
 }
 
 func (h *Handler) HandleHome(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Path != "/" {
-		h.RenderError(w, http.StatusNotFound, "Page not found")
-		return
+	// TODO: Update when Auth&Session is ready
+	var userID int64
+	if cookie, err := r.Cookie("session_token"); err == nil {
+		if ownerID, err := strconv.ParseInt(cookie.Value, 10, 64); err == nil && ownerID > 0 {
+			userID = ownerID
+		}
 	}
 
 	categories, err := h.service.Category.GetAll(r.Context())
@@ -24,7 +28,9 @@ func (h *Handler) HandleHome(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data := &HomeView{Categories: categories}
+	data := &HomeView{
+		BaseData:   BaseData{OwnerID: userID},
+		Categories: categories}
 
 	h.Render(w, http.StatusOK, "home", data)
 }

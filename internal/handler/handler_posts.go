@@ -18,6 +18,14 @@ type PostsView struct {
 
 // HandlePosts renders the posts list with an optional category heading.
 func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
+	// TODO: Update when Auth&Session is ready
+	var userID int64
+	if cookie, err := r.Cookie("session_token"); err == nil {
+		if ownerID, err := strconv.ParseInt(cookie.Value, 10, 64); err == nil && ownerID > 0 {
+			userID = ownerID
+		}
+	}
+
 	query := r.URL.Query()
 	var categoryID int64
 	if query.Has("category") {
@@ -49,6 +57,7 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	data := &PostsView{
+		BaseData:         BaseData{OwnerID: userID},
 		Categories:       categories,
 		SelectedCategory: selectedCategory,
 		Posts:            posts,
