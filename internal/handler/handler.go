@@ -29,6 +29,7 @@ func loadTemplates() (map[string]*template.Template, error) {
 		"home",
 		"post",
 		"posts",
+		"login",
 		"register",
 		"profile",
 		"owner",
