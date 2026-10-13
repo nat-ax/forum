@@ -1,0 +1,84 @@
+{{define "content"}}
+    <section class="posts-page" aria-label="Browse posts">
+        <section class="filter-section" aria-label="Filter and sort posts">
+            <div class="filter-field">
+                <span id="category-filter-label" class="filter-label">Category</span>
+                <div class="filter-dropdown">
+                    <input type="hidden" name="category" value="{{if .SelectedCategory}}{{.SelectedCategory.ID}}{{end}}">
+                    <button class="filter-trigger" type="button" role="combobox" aria-expanded="false"
+                        aria-haspopup="listbox" aria-controls="category-options" aria-labelledby="category-filter-label category-filter-value">
+                        <span id="category-filter-value">{{if .SelectedCategory}}{{.SelectedCategory.Name}}{{else}}All categories{{end}}</span>
+                        <span class="dropdown-chevron" aria-hidden="true"></span>
+                    </button>
+                    <div id="category-options" class="filter-options" role="listbox" aria-labelledby="category-filter-label" hidden>
+                        <button type="button" role="option" data-value="" aria-selected="{{if .SelectedCategory}}false{{else}}true{{end}}">All categories</button>
+                        {{range .Categories}}
+                            <button type="button" role="option" data-value="{{.ID}}"
+                                aria-selected="{{if $.SelectedCategory}}{{if eq .ID $.SelectedCategory.ID}}true{{else}}false{{end}}{{else}}false{{end}}">{{.Name}}</button>
+                        {{end}}
+                    </div>
+                </div>
+            </div>
+            <div class="filter-field">
+                <span id="posts-filter-label" class="filter-label">Posts</span>
+                <div class="filter-dropdown">
+                    <input type="hidden" name="scope" value="all">
+                    <button class="filter-trigger" type="button" role="combobox" aria-expanded="false"
+                        aria-haspopup="listbox" aria-controls="posts-options" aria-labelledby="posts-filter-label posts-filter-value">
+                        <span id="posts-filter-value">All posts</span>
+                        <span class="dropdown-chevron" aria-hidden="true"></span>
+                    </button>
+                    <div id="posts-options" class="filter-options" role="listbox" aria-labelledby="posts-filter-label" hidden>
+                        <button type="button" role="option" data-value="all" aria-selected="true">All posts</button>
+                        <button type="button" role="option" data-value="created" aria-selected="false" disabled>My created posts · Sign in</button>
+                        <button type="button" role="option" data-value="liked" aria-selected="false" disabled>My liked posts · Sign in</button>
+                    </div>
+                </div>
+            </div>
+            <div class="filter-field">
+                <span id="sort-filter-label" class="filter-label">Sort by</span>
+                <div class="filter-dropdown">
+                    <input type="hidden" name="sort" value="date-desc">
+                    <button class="filter-trigger" type="button" role="combobox" aria-expanded="false"
+                        aria-haspopup="listbox" aria-controls="sort-options" aria-labelledby="sort-filter-label sort-filter-value">
+                        <span id="sort-filter-value">Date · Newest first</span>
+                        <span class="dropdown-chevron" aria-hidden="true"></span>
+                    </button>
+                    <div id="sort-options" class="filter-options" role="listbox" aria-labelledby="sort-filter-label" hidden>
+                        <button type="button" role="option" data-value="date-desc" aria-selected="true">Date · Newest first</button>
+                        <button type="button" role="option" data-value="date-asc" aria-selected="false">Date · Oldest first</button>
+                        <button type="button" role="option" data-value="likes-desc" aria-selected="false">Likes · High to low</button>
+                        <button type="button" role="option" data-value="likes-asc" aria-selected="false">Likes · Low to high</button>
+                    </div>
+                </div>
+            </div>
+            <button class="filter-apply" type="button" disabled title="Filtering and sorting are coming soon">Apply</button>
+        </section>
+
+        <section class="posts-section" aria-labelledby="posts-category-heading">
+            {{if .SelectedCategory}}
+                <h2 id="posts-category-heading" class="selected-category">{{.SelectedCategory.Name}}</h2>
+            {{else}}
+                <h2 id="posts-category-heading" class="selected-category">All categories</h2>
+            {{end}}
+            <ul class="post-title-list">
+                {{range .Posts}}
+                    <li class="post-row">
+                        <div class="post-title-heading">
+                            <a class="post-title-link" aria-disabled="true" title="Post details are coming soon">{{.Title}}</a>
+                        </div>
+                        <div class="post-meta">
+                            <p class="post-stats">By — · — comments · — likes</p>
+                            <span class="post-date">
+                                created at <time datetime="{{.CreatedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{.CreatedAt.Format "Jan 2, 2006 15:04"}}</time>
+                            </span>
+                        </div>
+                    </li>
+                {{else}}
+                    <li class="empty-state">No posts yet.</li>
+                {{end}}
+            </ul>
+        </section>
+    </section>
+    <script src="/static/js/filters.js" defer></script>
+{{end}}

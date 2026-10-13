@@ -1,16 +1,53 @@
 {{define "content"}}
-<h3>Categories</h3>
-<ul>
-    {{range .Categories}}
-    <li><a href="/">{{.Name}}</a></li>
-    {{else}}
-    <li>No categories yet.</li>
-    {{end}}
-</ul>
-
-<div class="all-posts-container"> 
-    {{range .Posts}}  
-        {{template "post" .}} 
-    {{end}}
-</div>
+    <section class="home-hero" aria-label="Explore categories">
+        <div id="categories" class="category-stage" aria-label="Explore literary categories">
+            {{range .Categories}}
+                <a
+                    class="category-card
+                        {{if eq .Name "Book"}}
+                            category-book
+                        {{else if eq .Name "Genre"}}
+                            category-genre
+                        {{else if eq .Name "In-depth Analysis"}}
+                            category-analysis
+                        {{else if eq .Name "Character Study"}}
+                            category-character
+                        {{else if eq .Name "Author Interview"}}
+                            category-author
+                        {{else}}
+                            category-extra
+                        {{end}}"
+                    href="/posts?category={{.ID}}"
+                    aria-label="{{.Name}} — explore posts"
+                >
+                    <div class="category-card-inner">
+                        {{if eq .Name "Book"}}
+                            <span class="category-label">Book</span>
+                            <img src="/static/images/book.png"   alt="An open book with cream pages"  width="964" height="762">
+                            <span class="category-caption">Now open</span>
+                        {{else if eq .Name "Genre"}}
+                            <span class="category-label">Genre</span>
+                            <img src="/static/images/genre.png"    alt="Sunlight falling through an open door"    width="1090"    height="1084">
+                        {{else if eq .Name "In-depth Analysis"}}
+                            <span class="category-label">In-depth</span>
+                            <img   src="/static/images/analysis.png"    alt="A painting of a man looking upward"    width="918"    height="1084">
+                            <span class="category-caption">Analysis</span>
+                        {{else if eq .Name "Character Study"}}
+                            <span class="category-label">Character</span>
+                            <img    src="/static/images/character.png"    alt="A painted portrait of a man in a cap"   width="922"   height="908">
+                            <span class="category-caption">Study</span>
+                        {{else if eq .Name "Author Interview"}}
+                            <span class="category-label">Author</span>
+                            <img    src="/static/images/author.png"    alt="A painted portrait of a seated woman"    width="1090"    height="1072">
+                            <span class="category-caption">Interview</span>
+                        {{else}}
+                            <span class="category-label">{{.Name}}</span>
+                        {{end}}
+                    </div>
+                </a>
+            {{else}}
+                <p class="empty-state">    New chapters are on their way. Check back soon.</p>
+            {{end}}
+        </div>
+    </section>
 {{end}}
