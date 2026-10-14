@@ -1028,6 +1028,11 @@ button {
     cursor: not-allowed;
 }
 
+.reaction-count {
+    margin-left: 4px;
+    font-variant-numeric: tabular-nums;
+}
+
 .empty-state {
     list-style: none;
     font: 19px "Instrument Serif", Georgia, serif;
@@ -1160,6 +1165,7 @@ button {
 
 .comment-reactions {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
 }
 

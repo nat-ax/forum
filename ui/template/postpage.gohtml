@@ -10,8 +10,8 @@
                 <p class="post-body">{{.Post.Content}}</p>
             </div>
             <div class="detail-reactions" role="group" aria-label="Post reactions">
-                <button class="reaction-button" type="button" disabled title="Post reactions are coming soon">Like</button>
-                <button class="reaction-button" type="button" disabled title="Post reactions are coming soon">Dislike</button>
+                <button class="reaction-button" type="button" disabled title="Post reactions are coming soon">Like <span class="reaction-count">—</span></button>
+                <button class="reaction-button" type="button" disabled title="Post reactions are coming soon">Dislike <span class="reaction-count">—</span></button>
                 <button class="reaction-button favorite-button" type="button" disabled aria-label="Add to favorites" title="Favorites are coming soon">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                         <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"></path>
@@ -28,8 +28,9 @@
                             <div class="comment-footer">
                                 <time datetime="{{.CreatedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{.CreatedAt.Format "02 Jan 2006"}}</time>
                                 <div class="comment-reactions" role="group" aria-label="Comment reactions">
-                                    <button class="reaction-button" type="button" disabled title="Comment reactions are coming soon">Like</button>
-                                    <button class="reaction-button" type="button" disabled title="Comment reactions are coming soon">Dislike</button>
+                                    <button class="reaction-button" type="button" disabled title="Comment reactions are coming soon">Like <span class="reaction-count">—</span></button>
+                                    <button class="reaction-button" type="button" disabled title="Comment reactions are coming soon">Dislike <span class="reaction-count">—</span></button>
+                                    <button class="reaction-button" type="button" disabled title="Replies are coming soon">Reply</button>
                                 </div>
                             </div>
                         </li>
