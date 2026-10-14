@@ -22,7 +22,12 @@ func TestPostsValidatesCategoryBeforeDatabaseAccess(t *testing.T) {
 	if err := db.Close(); err != nil {
 		t.Fatal(err)
 	}
-	router := Router(handler.NewHandler(service.NewService(repository.NewRepository(db))))
+
+	h, err := handler.NewHandler(service.NewService(repository.NewRepository(db)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	router := Router(h)
 
 	for _, category := range []string{"", "invalid", "0", "-1", "9223372036854775808"} {
 		t.Run("category="+category, func(t *testing.T) {
@@ -49,7 +54,12 @@ func TestHomeAndPostsNavigation(t *testing.T) {
 	if _, err := db.Exec(`INSERT INTO posts (id, title, content) VALUES (1, 'A reading note <script>alert(1)</script>', 'Example content')`); err != nil {
 		t.Fatal(err)
 	}
-	router := Router(handler.NewHandler(service.NewService(repository.NewRepository(db))))
+
+	h, err := handler.NewHandler(service.NewService(repository.NewRepository(db)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	router := Router(h)
 
 	cases := []struct {
 		path     string

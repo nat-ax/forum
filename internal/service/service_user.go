@@ -67,6 +67,27 @@ func (s *UserService) GetByID(ctx context.Context, id int64) (model.User, error)
 	return user, nil
 }
 
+// GetByEmail retrieves a user by their Email.
+// It returns ErrInvalidEmail if Email format is invalid,
+// ErrNotFound if the Email does not exist,
+// or ErrInternal if retrieval fails.
+func (s *UserService) GetByEmail(ctx context.Context, email string) (model.User, error) {
+	email, err := validateEmail(email)
+	if err != nil {
+		return model.User{}, fmt.Errorf("get user: %w", err)
+	}
+
+	user, err := s.user.GetByEmail(ctx, email)
+	if err != nil {
+		if errors.Is(err, repository.ErrNotFound) {
+			return model.User{}, fmt.Errorf("%w: user with email %s", ErrNotFound, email)
+		}
+		return model.User{}, fmt.Errorf("%w: get user with email %s: %w", ErrInternal, email, err)
+	}
+
+	return user, nil
+}
+
 // Delete removes a user by id.
 // It returns ErrInvalidInput if id is not a positive integer,
 // ErrNotFound if the user does not exist,

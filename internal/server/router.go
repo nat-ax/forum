@@ -18,5 +18,12 @@ func Router(h *handler.Handler) http.Handler {
 	mux.HandleFunc("GET /register", h.HandleRegisterPage)
 	mux.HandleFunc("POST /register", h.HandleRegisterSubmit)
 
+	mux.HandleFunc("GET /login", h.HandleLoginPage)
+	mux.HandleFunc("POST /login", h.HandleLoginSubmit)
+
+	mux.HandleFunc("POST /logout", h.HandleLogout)
+
+	mux.HandleFunc("GET /user/{id}", h.HandleProfilePage)
+
 	return mux
 }
