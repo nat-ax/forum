@@ -118,6 +118,8 @@ func (r *PostRepository) GetByCategory(ctx context.Context, categoryID int64) ([
 		return nil, fmt.Errorf("%w: Error fetching posts by categoryID: %d: %w", ErrDatabase, categoryID, err)
 	}
 
+	defer rows.Close()
+
 	for rows.Next() {
 		var post model.Post
 
