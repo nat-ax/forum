@@ -19,7 +19,7 @@ func NewPostRepository(db *sql.DB) *PostRepository {
 	}
 }
 
-func (r *PostRepository) CreatePost(ctx context.Context, req model.PostReq) (model.Post, error) {
+func (r *PostRepository) CreatePost(ctx context.Context, req model.PostReq, categoryIDs []int) (model.Post, error) {
 
 	tx, err := r.db.BeginTx(ctx, nil) // begin transaction
 	if err != nil {
@@ -49,6 +49,26 @@ func (r *PostRepository) CreatePost(ctx context.Context, req model.PostReq) (mod
 
 	if err != nil {
 		return model.Post{}, fmt.Errorf("%w: create post: %w", ErrDatabase, err)
+	}
+
+	query := `
+	INSERT INTO post_category (post_id, category_id)
+	VALUES (?, ?)
+	`
+
+	for _, id := range categoryIDs {
+
+		_, err := tx.ExecContext(ctx, query, post.ID, id)
+
+		if err != nil {
+			return model.Post{}, fmt.Errorf(
+			"%w: inserting category %d to post %d at create post: %w",
+			ErrDatabase, 
+			id,
+			post.ID,
+			err,
+			)
+		}
 	}
 
 	if err := tx.Commit(); err != nil {
