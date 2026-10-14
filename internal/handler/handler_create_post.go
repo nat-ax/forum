@@ -18,7 +18,7 @@ type CreatePostView struct {
 
 // HandleCreatePostPage renders the form for a new post.
 func (h *Handler) HandleCreatePostPage(w http.ResponseWriter, r *http.Request) {
-	h.Render(w, http.StatusOK, "createpost", &CreatePostView{})
+	h.Render(w, http.StatusOK, "createpost", &CreatePostView{BaseData: postBaseData(r)})
 }
 
 // HandleCreatePostSubmit saves a new post and redirects to its detail page.
@@ -38,7 +38,7 @@ func (h *Handler) HandleCreatePostSubmit(w http.ResponseWriter, r *http.Request)
 		Title:   strings.TrimSpace(r.PostFormValue("title")),
 		Content: r.PostFormValue("content"),
 	}
-	data := &CreatePostView{Data: input}
+	data := &CreatePostView{BaseData: postBaseData(r), Data: input}
 	switch {
 	case input.Title == "":
 		data.Error = "Please enter a title."

@@ -22,7 +22,12 @@ func TestPostsValidatesCategoryBeforeDatabaseAccess(t *testing.T) {
 	if err := db.Close(); err != nil {
 		t.Fatal(err)
 	}
-	router := Router(handler.NewHandler(service.NewService(repository.NewRepository(db))))
+
+	h, err := handler.NewHandler(service.NewService(repository.NewRepository(db)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	router := Router(h)
 
 	for _, category := range []string{"", "invalid", "0", "-1", "9223372036854775808"} {
 		t.Run("category="+category, func(t *testing.T) {
@@ -52,7 +57,12 @@ func TestHomeAndPostsNavigation(t *testing.T) {
 	if _, err := db.Exec(`INSERT INTO comments (post_id, content) VALUES (1, 'A reader says <script>hello</script>'), (2, 'Unrelated comment')`); err != nil {
 		t.Fatal(err)
 	}
-	router := Router(handler.NewHandler(service.NewService(repository.NewRepository(db))))
+
+	h, err := handler.NewHandler(service.NewService(repository.NewRepository(db)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	router := Router(h)
 
 	cases := []struct {
 		path     string
@@ -61,6 +71,7 @@ func TestHomeAndPostsNavigation(t *testing.T) {
 	}{
 		{"/", http.StatusOK, "/posts?category=1"},
 		{"/posts", http.StatusOK, "A reading note &lt;script&gt;alert(1)&lt;/script&gt;"},
+		{"/posts/new", http.StatusOK, `action="/posts/new" method="POST"`},
 		{"/posts?category=1", http.StatusOK, `class="selected-category">Book`},
 		{"/posts?category=999", http.StatusNotFound, "Page not found"},
 		{"/posts?category=invalid", http.StatusBadRequest, "Invalid category"},
@@ -99,4 +110,52 @@ func TestHomeAndPostsNavigation(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("profile navigation on post pages", func(t *testing.T) {
+		for _, path := range []string{"/posts", "/posts?id=1", "/posts/new"} {
+			request := httptest.NewRequest(http.MethodGet, path, nil)
+			request.AddCookie(&http.Cookie{Name: "session_token", Value: "123"})
+			response := httptest.NewRecorder()
+			router.ServeHTTP(response, request)
+			if response.Code != http.StatusOK || !strings.Contains(response.Body.String(), `href="/user/123"`) {
+				t.Errorf("GET %s should preserve profile navigation: status %d", path, response.Code)
+			}
+		}
+	})
+
+	t.Run("create post and preserve navigation", func(t *testing.T) {
+		for _, tc := range []struct {
+			body   string
+			status int
+		}{
+			{"title=&content=Keep+my+draft", http.StatusBadRequest},
+			{"title=Merged+post&content=Created+after+merging+main", http.StatusSeeOther},
+		} {
+			request := httptest.NewRequest(http.MethodPost, "/posts/new", strings.NewReader(tc.body))
+			request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+			request.AddCookie(&http.Cookie{Name: "session_token", Value: "123"})
+			response := httptest.NewRecorder()
+			router.ServeHTTP(response, request)
+			if response.Code != tc.status {
+				t.Fatalf("POST /posts/new status = %d, want %d", response.Code, tc.status)
+			}
+			if tc.status == http.StatusBadRequest {
+				if !strings.Contains(response.Body.String(), `href="/user/123"`) || !strings.Contains(response.Body.String(), "Keep my draft") {
+					t.Error("invalid submission should preserve the draft and profile navigation")
+				}
+				continue
+			}
+			location := response.Header().Get("Location")
+			if !strings.HasPrefix(location, "/posts?id=") {
+				t.Fatalf("unexpected redirect: %q", location)
+			}
+			detailRequest := httptest.NewRequest(http.MethodGet, location, nil)
+			detailRequest.AddCookie(&http.Cookie{Name: "session_token", Value: "123"})
+			detail := httptest.NewRecorder()
+			router.ServeHTTP(detail, detailRequest)
+			if detail.Code != http.StatusOK || !strings.Contains(detail.Body.String(), "Created after merging main") || !strings.Contains(detail.Body.String(), `href="/user/123"`) {
+				t.Error("new post detail should render the saved content and profile navigation")
+			}
+		}
+	})
 }

@@ -24,6 +24,8 @@ type PostView struct {
 
 // HandlePosts renders a post detail when an ID is provided, or the posts list.
 func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
+	baseData := postBaseData(r)
+
 	query := r.URL.Query()
 	var postID int64
 	if query.Has("id") {
@@ -55,7 +57,11 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 			h.renderPostsError(w, err)
 			return
 		}
-		h.Render(w, http.StatusOK, "post", &PostView{Post: post, Comments: comments})
+		h.Render(w, http.StatusOK, "postpage", &PostView{
+			BaseData: baseData,
+			Post:     post,
+			Comments: comments,
+		})
 		return
 	}
 
@@ -79,11 +85,23 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	data := &PostsView{
+		BaseData:         baseData,
 		Categories:       categories,
 		SelectedCategory: selectedCategory,
 		Posts:            posts,
 	}
 	h.Render(w, http.StatusOK, "posts", data)
+}
+
+// postBaseData uses the temporary session cookie convention shared with the other pages.
+func postBaseData(r *http.Request) BaseData {
+	// TODO: Update when Auth&Session is ready
+	if cookie, err := r.Cookie("session_token"); err == nil {
+		if ownerID, err := strconv.ParseInt(cookie.Value, 10, 64); err == nil && ownerID > 0 {
+			return BaseData{OwnerID: ownerID}
+		}
+	}
+	return BaseData{}
 }
 
 func (h *Handler) renderPostsError(w http.ResponseWriter, err error) {

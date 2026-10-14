@@ -8,6 +8,7 @@ import (
 
 type BaseData struct {
 	// TODO: update when auth is ready. Can be used for shared data across views (e.g. current user, auth state)
+	OwnerID int64
 }
 
 type ErrorData struct {
