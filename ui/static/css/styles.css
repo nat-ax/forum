@@ -1320,6 +1320,136 @@ button {
     font: 14px/1.5 Arial, sans-serif;
 }
 
+.profile-page {
+    align-self: center;
+    width: 82%;
+    max-width: 1000px;
+    padding: 44px 0 32px;
+}
+
+.profile-heading {
+    margin-bottom: 24px;
+    text-align: center;
+}
+
+.profile-heading h2 {
+    margin: 0;
+    font: 700 26px/1.3 var(--nav);
+    letter-spacing: 2px;
+    overflow-wrap: anywhere;
+}
+
+.profile-heading h2 span {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.profile-details {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin: 28px 0 0;
+}
+
+.profile-details div {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 280px);
+    align-items: baseline;
+    justify-content: center;
+    gap: 12px;
+}
+
+.profile-details dt {
+    font: 17px/1.5 Arial, sans-serif;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.profile-details dd {
+    min-width: 0;
+    margin: 0;
+    padding: 0 6px 4px;
+    border-bottom: 1px solid #18201955;
+    font: 16px/1.5 Arial, sans-serif;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.profile-collection + .profile-collection {
+    margin-top: 24px;
+}
+
+.profile-collection h3 {
+    margin: 0 0 14px;
+    font: 700 24px/1.3 var(--nav);
+    letter-spacing: 3px;
+    overflow-wrap: anywhere;
+}
+
+.profile-panel {
+    display: grid;
+    place-items: center;
+    min-height: 166px;
+    padding: 24px;
+    border: 1px solid #ffffff60;
+    border-radius: 32px;
+    background: #fffdf9bd;
+}
+
+.profile-panel p {
+    margin: 0;
+    color: #8c8b82;
+    font: 13px/1.5 Arial, sans-serif;
+}
+
+.profile-logout {
+    display: flex;
+    justify-content: center;
+    margin-top: 32px;
+}
+
+.profile-logout .auth-submit {
+    width: 240px;
+    min-height: 50px;
+    margin-top: 0;
+    font-size: 18px;
+}
+
+.error-page {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 40px 24px 24vh;
+    text-align: center;
+}
+
+.error-page h2 {
+    margin: 0 0 10px;
+    font: 400 36px/1.1 var(--display);
+    text-transform: uppercase;
+}
+
+.error-message {
+    max-width: 600px;
+    margin: 0;
+    font: 700 22px/1.4 var(--nav);
+    letter-spacing: 3px;
+    overflow-wrap: anywhere;
+}
+
+.error-home-link {
+    display: inline-block;
+    margin-top: 24px;
+    color: var(--clay);
+    font: 700 16px/1.4 var(--nav);
+    letter-spacing: 1px;
+    text-underline-offset: 4px;
+}
+
+.error-home-link:hover {
+    color: var(--ink);
+}
+
 @keyframes float {
     0%,
     100% {
@@ -1332,6 +1462,48 @@ button {
 }
 
 @media (max-width: 700px) {
+    .profile-page {
+        width: 86%;
+        padding-top: 28px;
+    }
+
+    .profile-heading h2 {
+        font-size: 23px;
+    }
+
+    .profile-details div {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+        text-align: left;
+    }
+
+    .profile-details dt {
+        font-size: 14px;
+    }
+
+    .profile-details dd {
+        font-size: 14px;
+    }
+
+    .profile-collection h3 {
+        font-size: 21px;
+    }
+
+    .profile-panel {
+        min-height: 140px;
+        padding: 20px;
+        border-radius: 24px;
+    }
+
+    .error-page h2 {
+        font-size: 30px;
+    }
+
+    .error-message {
+        font-size: 19px;
+        letter-spacing: 2px;
+    }
+
     .auth-page {
         padding: 20px 7% 32px;
     }

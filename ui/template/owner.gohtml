@@ -1,19 +1,33 @@
 {{define "content"}}
-<div>
-    <h2>Hello, {{.Data.Username}}</h2>
-    <p>joined {{.Data.CreatedAt}}</p>
+    <section class="profile-page" aria-labelledby="profile-title">
+        <header class="profile-heading">
+            <h2 id="profile-title">Hello, <span>{{.Data.Username}}</span>!</h2>
+            <dl class="profile-details">
+                <div>
+                    <dt>Email:</dt>
+                    <dd>{{.Data.Email}}</dd>
+                </div>
+                <div>
+                    <dt>Created date:</dt>
+                    <dd>{{.Data.CreatedAt}}</dd>
+                </div>
+            </dl>
+        </header>
 
-    <p>{{.Data.Email}}</p>
-</div>
-
-<div>
-    <h3>Your posts:</h3>
-    <p>TODO: add user's posts</p>
-</div>
-<div>
-    <form action="/logout" method="POST">
-        <button type="submit">Log Out</button>
-    </form>
-</div>
-
+        <section class="profile-collection" aria-labelledby="profile-posts-title">
+            <h3 id="profile-posts-title">Your posts:</h3>
+            <div class="profile-panel">
+                <p>Coming soon.</p>
+            </div>
+        </section>
+        <section class="profile-collection" aria-labelledby="profile-favorites-title">
+            <h3 id="profile-favorites-title">Favorites:</h3>
+            <div class="profile-panel">
+                <p>Coming soon.</p>
+            </div>
+        </section>
+        <form class="profile-logout" action="/logout" method="POST">
+            <button class="auth-submit" type="submit">Log out</button>
+        </form>
+    </section>
 {{end}}
