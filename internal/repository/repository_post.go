@@ -27,7 +27,7 @@ func (r *PostRepository) Search(ctx context.Context, searchQuery string) ([]mode
 	SELECT id, title, content, created_at 
 	FROM posts
 	WHERE title LIKE ? 
-	ORDRER BY created_at DESC
+	ORDER BY created_at DESC
 	`
 
 	rows, err := r.db.QueryContext(
