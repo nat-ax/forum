@@ -19,6 +19,53 @@ func NewPostRepository(db *sql.DB) *PostRepository {
 	}
 }
 
+func (r *PostRepository) Search(ctx context.Context, searchQuery string) ([]model.Post, error) {
+
+	searchQuery = "%" + searchQuery + "%"
+
+	query := `
+	SELECT id, title, content, created_at 
+	FROM posts
+	WHERE title LIKE ? 
+	ORDRER BY created_at DESC
+	`
+
+	rows, err := r.db.QueryContext(
+		ctx,
+		query,
+		searchQuery,
+	)
+
+	if err != nil {
+		return nil, fmt.Errorf("%w: Error searching posts: %w", ErrDatabase, err)
+	}
+
+	defer rows.Close()
+
+	var posts []model.Post
+
+	for rows.Next() {
+		var post model.Post
+		err := rows.Scan(
+			&post.ID,
+			&post.Title,
+			&post.Content,
+			&post.CreatedAt,
+		)
+
+		if err := rows.Err(); err != nil {
+			return nil, fmt.Errorf("%w: while iterating search posts: %w", ErrDatabase, err)
+		}
+
+		if err != nil {
+			return nil, fmt.Errorf("%w: search posts: %w", ErrDatabase, err)
+		}
+		posts = append(posts, post)
+	}
+
+	return posts, nil
+}
+
 func (r *PostRepository) CreatePost(ctx context.Context, req model.PostReq) (model.Post, error) {
 
 	tx, err := r.db.BeginTx(ctx, nil) // begin transaction
