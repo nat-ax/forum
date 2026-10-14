@@ -104,9 +104,10 @@ func (r *PostRepository) GetByCategory(ctx context.Context, categoryID int64) ([
 	query := `
 	SELECT p.id, p.title, p.content, p.created_at 
 	FROM posts p 
-	JOIN posts_category pc 
+	JOIN post_category pc 
 	ON pc.post_id = p.id
 	WHERE pc.category_id = ?
+	ORDER BY p.created_at DESC 
 	`
 	rows, err := r.db.QueryContext(
 		ctx,
@@ -129,8 +130,23 @@ func (r *PostRepository) GetByCategory(ctx context.Context, categoryID int64) ([
 			&post.Content,
 			&post.CreatedAt,
 		)
+
+		if err := rows.Err(); err != nil {
+		    return nil, fmt.Errorf(
+		        "%w: error iterating posts for category %d: %w",
+		        ErrDatabase,
+		        categoryID,
+		        err,
+		    )
+		}
+
 		if err != nil {
-			return nil, fmt.Errorf("%w: Error fetching posts by categoryID: %d: %w", ErrDatabase, categoryID, err)
+			return nil, fmt.Errorf(
+				"%w: Error iterating posts by categoryID: %d: %w",
+				ErrDatabase,
+				categoryID,
+				err,
+			)
 		}
 
 		posts = append(posts, post)
