@@ -1,28 +1,24 @@
 {{define "content"}}
-<div>
-    <h2>Log In to Literary Lions Forum</h2>
+    <section class="auth-page login-page" aria-labelledby="auth-title">
+        <header class="auth-heading">
+            <h2 id="auth-title">Log in to Literary Lions Forum</h2>
+            <p class="auth-switch">New here? <a href="/register">Create an account.</a></p>
+        </header>
 
-    {{if .Error}}
-    <div>
-        <p>{{.Error}}</p>
-    </div>
-    {{end}}
-
-    <form action="/login" method="POST">
-        <div>
-            <label for="email">Enter your Email</label>
-            <input
-                type="email"
-                id="email"
-                name="email"
-                placeholder="Enter your email address"
-                value="{{.Data.Email}}"
-                required
-            />
-        </div>
-
-        <button type="submit">Log In</button>
-    </form>
-    <div>Or <a href="/register">create new account</a>.</div>
-</div>
+        <form class="auth-form" action="/login" method="POST">
+            {{if .Error}}
+                <p class="auth-error" role="alert">{{.Error}}</p>
+            {{end}}
+            <div class="auth-field">
+                <label for="login-email">Email</label>
+                <input id="login-email" name="email" type="email" placeholder="hello@example.com" value="{{.Data.Email}}" autocomplete="email" maxlength="254" required>
+            </div>
+            <div class="auth-field">
+                <label for="login-password">Password</label>
+                <input id="login-password" name="password" type="password" placeholder="•••••" aria-describedby="login-password-hint" disabled>
+                <p id="login-password-hint" class="auth-field-hint">Password support is coming soon.</p>
+            </div>
+            <button class="auth-submit" type="submit">Log in</button>
+        </form>
+    </section>
 {{end}}
