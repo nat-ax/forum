@@ -62,11 +62,11 @@ func (r *PostRepository) CreatePost(ctx context.Context, req model.PostReq) (mod
 
 		if err != nil {
 			return model.Post{}, fmt.Errorf(
-			"%w: inserting category %d to post %d at create post: %w",
-			ErrDatabase, 
-			id,
-			post.ID,
-			err,
+				"%w: inserting category %d to post %d at create post: %w",
+				ErrDatabase,
+				id,
+				post.ID,
+				err,
 			)
 		}
 	}
@@ -251,15 +251,15 @@ func (r *PostRepository) PatchPost(ctx context.Context, req model.PostPatchReq, 
 		}
 		return model.Post{}, fmt.Errorf("%w: patch post id %d: %w", ErrDatabase, id, err)
 	}
-	
+
 	if req.CategoryIDs != nil {
 
 		query := `DELETE FROM post_category WHERE post_id = ?`
-		_, err := tx.ExecContext(ctx, query, post.ID);
+		_, err := tx.ExecContext(ctx, query, post.ID)
 		if err != nil {
 			return model.Post{}, fmt.Errorf(
 				"%w: : error deleting when post %d categories: %w",
-				ErrDatabase, 
+				ErrDatabase,
 				post.ID,
 				err,
 			)
@@ -273,11 +273,11 @@ func (r *PostRepository) PatchPost(ctx context.Context, req model.PostPatchReq, 
 			_, err := tx.ExecContext(ctx, query, categoryID, post.ID)
 			if err != nil {
 				return model.Post{}, fmt.Errorf(
-				"%w: inserting category %d to post %d at patch post: %w",
-				ErrDatabase, 
-				categoryID,
-				post.ID,
-				err,
+					"%w: inserting category %d to post %d at patch post: %w",
+					ErrDatabase,
+					categoryID,
+					post.ID,
+					err,
 				)
 			}
 		}
@@ -323,5 +323,4 @@ func (r *PostRepository) DeletePost(ctx context.Context, id int64) (string, erro
 	}
 
 	return title, nil
-
 }

@@ -10,13 +10,13 @@ type Post struct {
 }
 
 type PostReq struct {
-	Title   	string
-	Content 	string
+	Title       string
+	Content     string
 	CategoryIDs []int
 }
 
 type PostPatchReq struct {
-	Title   *string
-	Content *string
+	Title       *string
+	Content     *string
 	CategoryIDs []int
 }
