@@ -21,13 +21,13 @@ func NewPostRepository(db *sql.DB) *PostRepository {
 
 func (r *PostRepository) Search(ctx context.Context, searchQuery string) ([]model.Post, error) {
 
-	searchQuery = "%" + searchQuery + "%"
+	searchQuery = escapeLikeQuery(searchQuery)
 
 	query := `
 	SELECT id, title, content, created_at 
 	FROM posts
-	WHERE title LIKE ? 
-	ORDER BY created_at DESC
+	WHERE title LIKE ? ESCAPE '!'
+	ORDER BY created_at DESC, id DESC
 	`
 
 	rows, err := r.db.QueryContext(
@@ -46,21 +46,20 @@ func (r *PostRepository) Search(ctx context.Context, searchQuery string) ([]mode
 
 	for rows.Next() {
 		var post model.Post
-		err := rows.Scan(
+		if err := rows.Scan(
 			&post.ID,
 			&post.Title,
 			&post.Content,
 			&post.CreatedAt,
-		)
-
-		if err := rows.Err(); err != nil {
-			return nil, fmt.Errorf("%w: while iterating search posts: %w", ErrDatabase, err)
-		}
-
-		if err != nil {
+		); err != nil {
 			return nil, fmt.Errorf("%w: search posts: %w", ErrDatabase, err)
 		}
+
 		posts = append(posts, post)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("%w: while iterating search posts: %w", ErrDatabase, err)
 	}
 
 	return posts, nil
