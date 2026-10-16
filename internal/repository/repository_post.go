@@ -127,7 +127,7 @@ func (r *PostRepository) GetByCategory(ctx context.Context, categoryID int64) ([
 	JOIN post_category pc 
 	ON pc.post_id = p.id
 	WHERE pc.category_id = ?
-	ORDER BY p.created_at DESC 
+	ORDER BY p.created_at DESC, p.id DESC
 	`
 	rows, err := r.db.QueryContext(
 		ctx,
@@ -144,25 +144,14 @@ func (r *PostRepository) GetByCategory(ctx context.Context, categoryID int64) ([
 	for rows.Next() {
 		var post model.Post
 
-		err := rows.Scan(
+		if err := rows.Scan(
 			&post.ID,
 			&post.Title,
 			&post.Content,
 			&post.CreatedAt,
-		)
-
-		if err := rows.Err(); err != nil {
-		    return nil, fmt.Errorf(
-		        "%w: error iterating posts for category %d: %w",
-		        ErrDatabase,
-		        categoryID,
-		        err,
-		    )
-		}
-
-		if err != nil {
+		); err != nil {
 			return nil, fmt.Errorf(
-				"%w: Error iterating posts by categoryID: %d: %w",
+				"%w: scanning posts: %d: %w",
 				ErrDatabase,
 				categoryID,
 				err,
@@ -170,6 +159,15 @@ func (r *PostRepository) GetByCategory(ctx context.Context, categoryID int64) ([
 		}
 
 		posts = append(posts, post)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf(
+			"%w: error iterating posts for category %d: %w",
+			ErrDatabase,
+			categoryID,
+			err,
+		)
 	}
 
 	return posts, nil
@@ -181,7 +179,7 @@ func (r *PostRepository) GetAllPosts(ctx context.Context) ([]model.Post, error) 
 		ctx,
 		`SELECT id, title, content, created_at
 	FROM posts
-	ORDER BY created_at DESC 
+	ORDER BY created_at DESC, id DESC
 	`,
 	)
 
@@ -248,26 +246,36 @@ func (r *PostRepository) PatchPost(ctx context.Context, req model.PostPatchReq, 
 	)
 
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return model.Post{}, fmt.Errorf("%w: patch post id %d not found: %w", ErrNotFound, id, err)
 		}
 		return model.Post{}, fmt.Errorf("%w: patch post id %d: %w", ErrDatabase, id, err)
 	}
 	
 	if req.CategoryIDs != nil {
-		query := `
+
+		query := `DELETE FROM post_category WHERE post_id = ?`
+		_, err := tx.ExecContext(ctx, query, post.ID);
+		if err != nil {
+			return model.Post{}, fmt.Errorf(
+				"%w: : error deleting when post %d categories: %w",
+				ErrDatabase, 
+				post.ID,
+				err,
+			)
+		}
+
+		query = `
 		INSERT INTO post_category (post_id, category_id)
 		VALUES (?, ?)
 		`
-		for _, id := range req.CategoryIDs {
-
-			_, err := tx.ExecContext(ctx, query, post.ID, id)
-
+		for _, categoryID := range req.CategoryIDs {
+			_, err := tx.ExecContext(ctx, query, categoryID, post.ID)
 			if err != nil {
 				return model.Post{}, fmt.Errorf(
-				"%w: inserting category %d to post %d at create post: %w",
+				"%w: inserting category %d to post %d at patch post: %w",
 				ErrDatabase, 
-				id,
+				categoryID,
 				post.ID,
 				err,
 				)
