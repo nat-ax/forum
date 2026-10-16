@@ -21,12 +21,11 @@ func NewPostRepository(db *sql.DB) *PostRepository {
 
 type rowQuerier interface {
 	QueryContext(
-	context.Context, 
-	string, 
-	...any,
+		context.Context,
+		string,
+		...any,
 	) (*sql.Rows, error)
 }
-
 
 func (r *PostRepository) CreatePost(ctx context.Context, req model.PostReq) (model.Post, error) {
 
@@ -357,9 +356,9 @@ func (r *PostRepository) DeletePost(ctx context.Context, id int64) (string, erro
 
 func (r *PostRepository) GetPostCategories(
 	ctx context.Context,
-	q rowQuerier, 
+	q rowQuerier,
 	postID int64) ([]model.Category, error) {
-	
+
 	query := `
 	SELECT c.id, c.name 
 	FROM categories
@@ -372,20 +371,20 @@ func (r *PostRepository) GetPostCategories(
 
 	rows, err := q.QueryContext(ctx, query, postID)
 	if err != nil {
-		return nil, fmt.Errorf("%w: error fetching categories for post %d: %w", 
-			ErrDatabase, 
-			postID, 
+		return nil, fmt.Errorf("%w: error fetching categories for post %d: %w",
+			ErrDatabase,
+			postID,
 			err,
 		)
 	}
 
 	defer rows.Close()
-	
+
 	for rows.Next() {
 		var category model.Category
 		if err := rows.Scan(
-		&category.ID,	
-		&category.Name,
+			&category.ID,
+			&category.Name,
 		); err != nil {
 			return nil, fmt.Errorf("%w: error iterating categories for post %d: %w", ErrDatabase, postID, err)
 		}
@@ -399,4 +398,3 @@ func (r *PostRepository) GetPostCategories(
 
 	return categories, nil
 }
-
