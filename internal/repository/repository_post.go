@@ -19,6 +19,15 @@ func NewPostRepository(db *sql.DB) *PostRepository {
 	}
 }
 
+type rowQuerier interface {
+	QueryContext(
+	context.Context, 
+	string, 
+	...any,
+	) (*sql.Rows, error)
+}
+
+
 func (r *PostRepository) CreatePost(ctx context.Context, req model.PostReq) (model.Post, error) {
 
 	tx, err := r.db.BeginTx(ctx, nil) // begin transaction
@@ -71,6 +80,13 @@ func (r *PostRepository) CreatePost(ctx context.Context, req model.PostReq) (mod
 		}
 	}
 
+	categories, err := r.GetPostCategories(ctx, tx, post.ID)
+	if err != nil {
+		return model.Post{}, fmt.Errorf("%w: error fetching categories when creating post %d: %w", ErrDatabase, post.ID, err)
+	}
+
+	post.Categories = append(post.Categories, categories...)
+
 	if err := tx.Commit(); err != nil {
 		return model.Post{}, fmt.Errorf("%w: create post: %w", ErrDatabase, err)
 	}
@@ -108,6 +124,13 @@ func (r *PostRepository) GetPostByID(ctx context.Context, id int64) (model.Post,
 		}
 		return model.Post{}, fmt.Errorf("%w: get post by id %d: %w", ErrDatabase, id, err)
 	}
+
+	categories, err := r.GetPostCategories(ctx, tx, post.ID)
+	if err != nil {
+		return model.Post{}, fmt.Errorf("%w: fetching categories for post %d: %w", ErrDatabase, post.ID, err)
+	}
+
+	post.Categories = append(post.Categories, categories...)
 
 	if err := tx.Commit(); err != nil {
 		return model.Post{}, fmt.Errorf("%w: get post by id %d: %w", ErrDatabase, id, err)
@@ -283,6 +306,13 @@ func (r *PostRepository) PatchPost(ctx context.Context, req model.PostPatchReq, 
 		}
 	}
 
+	categories, err := r.GetPostCategories(ctx, tx, post.ID)
+	if err != nil {
+		return model.Post{}, fmt.Errorf("%w: patch post id %d, fetching categories failed: %w", ErrDatabase, id, err)
+	}
+
+	post.Categories = append(post.Categories, categories...)
+
 	if err := tx.Commit(); err != nil {
 		return model.Post{}, fmt.Errorf("%w: patch post id %d: %w", ErrDatabase, id, err)
 	}
@@ -324,3 +354,49 @@ func (r *PostRepository) DeletePost(ctx context.Context, id int64) (string, erro
 
 	return title, nil
 }
+
+func (r *PostRepository) GetPostCategories(
+	ctx context.Context,
+	q rowQuerier, 
+	postID int64) ([]model.Category, error) {
+	
+	query := `
+	SELECT c.id, c.name 
+	FROM categories
+	JOIN post_category pc ON pc.category_id = c.id
+	WHERE pc.post_id = ? 
+	ORDER BY c.name ASC, c.id ASC 
+	`
+
+	var categories []model.Category
+
+	rows, err := q.QueryContext(ctx, query, postID)
+	if err != nil {
+		return nil, fmt.Errorf("%w: error fetching categories for post %d: %w", 
+			ErrDatabase, 
+			postID, 
+			err,
+		)
+	}
+
+	defer rows.Close()
+	
+	for rows.Next() {
+		var category model.Category
+		if err := rows.Scan(
+		&category.ID,	
+		&category.Name,
+		); err != nil {
+			return nil, fmt.Errorf("%w: error iterating categories for post %d: %w", ErrDatabase, postID, err)
+		}
+
+		categories = append(categories, category)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("%w: error fetching categories for post %d: %w", ErrDatabase, postID, err)
+	}
+
+	return categories, nil
+}
+

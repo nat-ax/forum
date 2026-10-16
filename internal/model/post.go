@@ -7,6 +7,7 @@ type Post struct {
 	Title     string
 	Content   string
 	CreatedAt time.Time
+	Categories []Category
 }
 
 type PostReq struct {
