@@ -16,17 +16,26 @@ type PostsView struct {
 	Posts            []model.Post
 }
 
-// HandlePosts renders the posts list with an optional category heading.
+type PostView struct {
+	BaseData
+	Post     model.Post
+	Comments []model.Comment
+}
+
+// HandlePosts renders a post detail when an ID is provided, or the posts list.
 func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
-	// TODO: Update when Auth&Session is ready
-	var userID int64
-	if cookie, err := r.Cookie("session_token"); err == nil {
-		if ownerID, err := strconv.ParseInt(cookie.Value, 10, 64); err == nil && ownerID > 0 {
-			userID = ownerID
-		}
-	}
+	baseData := postBaseData(r)
 
 	query := r.URL.Query()
+	var postID int64
+	if query.Has("id") {
+		id, err := strconv.ParseInt(query.Get("id"), 10, 64)
+		if err != nil || id <= 0 {
+			h.RenderError(w, http.StatusBadRequest, "Invalid post")
+			return
+		}
+		postID = id
+	}
 	var categoryID int64
 	if query.Has("category") {
 		id, err := strconv.ParseInt(query.Get("category"), 10, 64)
@@ -35,6 +44,25 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		categoryID = id
+	}
+
+	if postID > 0 {
+		post, err := h.service.Post.GetByID(r.Context(), postID)
+		if err != nil {
+			h.renderPostsError(w, err)
+			return
+		}
+		comments, err := h.service.Comment.GetByPostID(r.Context(), postID)
+		if err != nil {
+			h.renderPostsError(w, err)
+			return
+		}
+		h.Render(w, http.StatusOK, "postpage", &PostView{
+			BaseData: baseData,
+			Post:     post,
+			Comments: comments,
+		})
+		return
 	}
 
 	var selectedCategory *model.Category
@@ -57,12 +85,23 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	data := &PostsView{
-		BaseData:         BaseData{OwnerID: userID},
+		BaseData:         baseData,
 		Categories:       categories,
 		SelectedCategory: selectedCategory,
 		Posts:            posts,
 	}
 	h.Render(w, http.StatusOK, "posts", data)
+}
+
+// postBaseData uses the temporary session cookie convention shared with the other pages.
+func postBaseData(r *http.Request) BaseData {
+	// TODO: Update when Auth&Session is ready
+	if cookie, err := r.Cookie("session_token"); err == nil {
+		if ownerID, err := strconv.ParseInt(cookie.Value, 10, 64); err == nil && ownerID > 0 {
+			return BaseData{OwnerID: ownerID}
+		}
+	}
+	return BaseData{}
 }
 
 func (h *Handler) renderPostsError(w http.ResponseWriter, err error) {

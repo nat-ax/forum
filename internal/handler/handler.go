@@ -27,8 +27,9 @@ func loadTemplates() (map[string]*template.Template, error) {
 	// TODO: add template names here, except base template "layout"
 	templateNames := []string{
 		"home",
-		"post",
+		"postpage",
 		"posts",
+		"createpost",
 		"login",
 		"register",
 		"profile",

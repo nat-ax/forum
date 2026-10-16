@@ -784,6 +784,173 @@ button {
     text-transform: uppercase;
 }
 
+.posts-section-heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px 32px;
+    margin-bottom: 24px;
+}
+
+.posts-section-heading .selected-category {
+    margin-bottom: 0;
+}
+
+.create-post-link {
+    padding: 8px 18px;
+    border: 1px solid #8e6b5e50;
+    border-radius: 8px;
+    background: #18201980;
+    color: var(--paper);
+    font: 700 18px var(--nav);
+    letter-spacing: 1px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.create-post-link:hover {
+    border-color: var(--clay);
+    background: #182019a6;
+}
+
+.create-post-page {
+    padding-top: 48px;
+}
+
+.post-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.post-field-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.post-title-input,
+.post-content-input {
+    width: 100%;
+    min-width: 0;
+    padding: 20px 28px;
+    border: 1px solid #ffffff60;
+    border-radius: 32px;
+    background: #fffdf9bd;
+    color: var(--ink);
+    font: 700 26px/1.4 var(--nav);
+    letter-spacing: 2px;
+}
+
+.post-title-input::placeholder,
+.post-content-input::placeholder {
+    color: #757575;
+    font: 18px/1.4 "Instrument Serif", Georgia, serif;
+    letter-spacing: normal;
+    opacity: 1;
+}
+
+.post-title-input {
+    min-height: 58px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+.post-content-input {
+    min-height: 280px;
+    resize: vertical;
+}
+
+.post-form-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.post-category-picker {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.post-category-picker legend {
+    padding: 0;
+    font: 700 15px var(--nav);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.post-category-picker p {
+    margin: 6px 0 12px;
+    color: #757575;
+    font: 12px/1.4 Arial, sans-serif;
+}
+
+.post-category-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.post-category-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border: 1px solid #8e6b5e40;
+    border-radius: 20px;
+    background: #fffdf9bd;
+    font: 700 14px var(--nav);
+    letter-spacing: .5px;
+    cursor: pointer;
+}
+
+.post-category-option input {
+    width: 14px;
+    height: 14px;
+    margin: 0;
+    accent-color: var(--clay);
+    cursor: pointer;
+}
+
+.post-category-option:has(input:checked) {
+    border-color: var(--clay);
+    background: #8e6b5e20;
+}
+
+.post-category-option:focus-within {
+    outline: 2px solid var(--clay);
+    outline-offset: 3px;
+}
+
+.post-category-picker:disabled .post-category-option,
+.post-category-picker:disabled input {
+    cursor: not-allowed;
+}
+
+.post-submit-button {
+    opacity: .5;
+    cursor: pointer;
+}
+
+.post-submit-button:hover {
+    opacity: .75;
+}
+
+.post-form-error {
+    margin: 0;
+    padding: 12px 20px;
+    border: 1px solid #8e6b5e60;
+    border-radius: 12px;
+    background: #fffdf9e6;
+    color: #794531;
+    font: 15px/1.5 Arial, sans-serif;
+}
+
 .post-title-list {
     width: 75%;
     margin: 0;
@@ -861,6 +1028,11 @@ button {
     cursor: not-allowed;
 }
 
+.reaction-count {
+    margin-left: 4px;
+    font-variant-numeric: tabular-nums;
+}
+
 .empty-state {
     list-style: none;
     font: 19px "Instrument Serif", Georgia, serif;
@@ -868,6 +1040,167 @@ button {
 
 .post-title-list:has(.empty-state) {
     padding-left: 0;
+}
+
+.post-detail {
+    margin: 22px 0 0;
+}
+
+.post-heading {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 16px 28px;
+    margin-bottom: 22px;
+}
+
+.post-heading h2 {
+    margin: 0;
+    font: 700 clamp(25px, 3vw, 40px)/1.2 var(--nav);
+    letter-spacing: 2px;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    overflow-wrap: anywhere;
+}
+
+.post-heading h2::before {
+    content: "•";
+    margin-right: 14px;
+    display: inline-block;
+}
+
+.back-link {
+    flex-shrink: 0;
+    color: var(--clay);
+    font: 700 15px var(--nav);
+    letter-spacing: 1px;
+    text-underline-offset: 3px;
+}
+
+.post-content-panel,
+.comments-panel,
+.comment-composer {
+    padding: 28px 32px;
+    border: 1px solid #ffffff60;
+    border-radius: 28px;
+    background: #fffdf9bd;
+}
+
+.post-content-panel {
+    min-height: 180px;
+}
+
+.post-body {
+    margin: 0;
+    font: 22px/1.65 "Instrument Serif", Georgia, serif;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.detail-reactions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 10px;
+}
+
+.favorite-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.comments-panel {
+    margin-bottom: 20px;
+    min-height: 180px;
+}
+
+.comments-panel h3,
+.comment-composer label {
+    margin: 0 0 18px;
+    font: 700 17px var(--nav);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.comment-count {
+    margin-left: 8px;
+    color: var(--clay);
+}
+
+.comments-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.comment-item + .comment-item {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid #8e6b5e20;
+}
+
+.comment-body {
+    margin: 0 0 12px;
+    font: 18px/1.5 "Instrument Serif", Georgia, serif;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.comment-footer,
+.composer-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.comment-footer time,
+.composer-footer p {
+    margin: 0;
+    color: #726e63;
+    font: 12px/1.4 Arial, sans-serif;
+}
+
+.comment-reactions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.comment-composer label {
+    display: block;
+}
+
+.comment-composer textarea {
+    display: block;
+    width: 100%;
+    min-height: 90px;
+    margin-bottom: 14px;
+    padding: 12px;
+    resize: vertical;
+    border: 1px solid #8e6b5e30;
+    border-radius: 8px;
+    background: #f8f6f280;
+    color: var(--ink);
+    font: 18px/1.4 "Instrument Serif", Georgia, serif;
+}
+
+.comment-send,
+.post-submit-button {
+    padding: 9px 16px;
+    border: 0;
+    border-radius: 5px;
+    background: var(--ink);
+    color: var(--paper);
+    font: 700 14px var(--nav);
+    letter-spacing: 1px;
+}
+
+.comment-send:disabled {
+    opacity: .5;
+    cursor: not-allowed;
 }
 
 @keyframes float {
@@ -958,6 +1291,17 @@ button {
         padding: 0 7% 40px;
     }
 
+    .create-post-page {
+        padding-top: 32px;
+    }
+
+    .post-title-input,
+    .post-content-input {
+        padding: 16px 20px;
+        border-radius: 24px;
+        font-size: 22px;
+    }
+
     .filter-section {
         align-items: stretch;
         gap: 14px;
@@ -982,6 +1326,17 @@ button {
     .filter-options {
         left: auto;
         right: 0;
+    }
+
+    .post-content-panel,
+    .comments-panel,
+    .comment-composer {
+        padding: 22px;
+        border-radius: 20px;
+    }
+
+    .post-body {
+        font-size: 20px;
     }
 
     .post-row {

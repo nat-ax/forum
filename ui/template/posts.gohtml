@@ -56,16 +56,19 @@
         </section>
 
         <section class="posts-section" aria-labelledby="posts-category-heading">
-            {{if .SelectedCategory}}
-                <h2 id="posts-category-heading" class="selected-category">{{.SelectedCategory.Name}}</h2>
-            {{else}}
-                <h2 id="posts-category-heading" class="selected-category">All categories</h2>
-            {{end}}
+            <div class="posts-section-heading">
+                {{if .SelectedCategory}}
+                    <h2 id="posts-category-heading" class="selected-category">{{.SelectedCategory.Name}}</h2>
+                {{else}}
+                    <h2 id="posts-category-heading" class="selected-category">All categories</h2>
+                {{end}}
+                <a class="create-post-link" href="/posts/new">Create Post</a>
+            </div>
             <ul class="post-title-list">
                 {{range .Posts}}
                     <li class="post-row">
                         <div class="post-title-heading">
-                            <a class="post-title-link" aria-disabled="true" title="Post details are coming soon">{{.Title}}</a>
+                            <a class="post-title-link" href="/posts?id={{.ID}}">{{.Title}}</a>
                         </div>
                         <div class="post-meta">
                             <p class="post-stats">By — · — comments · — likes</p>
