@@ -3,29 +3,33 @@ package server
 import (
 	"forum/internal/handler"
 	"net/http"
+
+	authPackage "github.com/markusnieminen1/basic-auth"
 )
 
-func Router(h *handler.Handler) http.Handler {
+func Router(h *handler.Handler, authApp *authPackage.App) http.Handler {
+
 	mux := http.NewServeMux()
 
 	fs := http.FileServer(http.Dir("./ui/static/"))
 
 	mux.Handle("/static/", http.StripPrefix("/static/", fs))
 
-	mux.HandleFunc("GET /{$}", h.HandleHome)
-	mux.HandleFunc("GET /posts", h.HandlePosts)
-	mux.HandleFunc("GET /posts/new", h.HandleCreatePostPage)
-	mux.HandleFunc("POST /posts/new", h.HandleCreatePostSubmit)
+	mux.Handle("GET /{$}", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleHome)))
 
-	mux.HandleFunc("GET /register", h.HandleRegisterPage)
-	mux.HandleFunc("POST /register", h.HandleRegisterSubmit)
+	mux.Handle("GET /posts", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandlePosts)))
+	mux.Handle("GET /posts/new", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleCreatePostPage)))
+	mux.Handle("POST /posts/new", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleCreatePostSubmit)))
 
-	mux.HandleFunc("GET /login", h.HandleLoginPage)
-	mux.HandleFunc("POST /login", h.HandleLoginSubmit)
+	mux.Handle("GET /register", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleRegisterPage)))
+	mux.Handle("POST /register", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleRegisterSubmit)))
 
-	mux.HandleFunc("POST /logout", h.HandleLogout)
+	mux.Handle("GET /login", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleLoginPage)))
+	mux.Handle("POST /login", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleLoginSubmit)))
 
-	mux.HandleFunc("GET /user/{id}", h.HandleProfilePage)
+	mux.Handle("POST /logout", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleLogout)))
+
+	mux.Handle("GET /user/{id}", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleProfilePage)))
 
 	return mux
 }
