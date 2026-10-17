@@ -6,30 +6,16 @@
             {{end}}
             <label class="post-field-label" for="new-post-title">Post title</label>
             <input class="post-title-input" id="new-post-title" name="title" type="text" placeholder="enter title…" value="{{.Data.Title}}" maxlength="350" required>
-            <fieldset class="post-category-picker" aria-describedby="post-category-hint" disabled>
+            <fieldset class="post-category-picker" aria-describedby="post-category-hint">
                 <legend>Categories</legend>
-                <p id="post-category-hint">Category selection is coming soon.</p>
+                <p id="post-category-hint">Choose one or more categories.</p>
                 <div class="post-category-options">
-                    <label class="post-category-option">
-                        <input type="checkbox">
-                        <span>Book</span>
-                    </label>
-                    <label class="post-category-option">
-                        <input type="checkbox">
-                        <span>Genre</span>
-                    </label>
-                    <label class="post-category-option">
-                        <input type="checkbox">
-                        <span>In-depth Analysis</span>
-                    </label>
-                    <label class="post-category-option">
-                        <input type="checkbox">
-                        <span>Character Study</span>
-                    </label>
-                    <label class="post-category-option">
-                        <input type="checkbox">
-                        <span>Author Interview</span>
-                    </label>
+                    {{range .Categories}}
+                        <label class="post-category-option">
+                            <input type="checkbox" name="categories" value="{{.ID}}"{{if index $.SelectedCategories .ID}} checked{{end}}>
+                            <span>{{.Name}}</span>
+                        </label>
+                    {{end}}
                 </div>
             </fieldset>
             <label class="post-field-label" for="new-post-content">Post content</label>

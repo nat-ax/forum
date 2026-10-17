@@ -43,8 +43,27 @@ func (s *PostService) Create(ctx context.Context, req model.PostReq) (model.Post
 		)
 	}
 
+	if len(req.CategoryIDs) == 0 {
+		return model.Post{}, ErrInvalidCategory
+	}
+	categoryIDs := make([]int64, 0, len(req.CategoryIDs))
+	seen := make(map[int64]bool)
+	for _, id := range req.CategoryIDs {
+		if id <= 0 {
+			return model.Post{}, ErrInvalidCategory
+		}
+		if !seen[id] {
+			categoryIDs = append(categoryIDs, id)
+			seen[id] = true
+		}
+	}
+	req.Title = title
+	req.CategoryIDs = categoryIDs
 	newPost, err := s.repo.CreatePost(ctx, req)
 	if err != nil {
+		if errors.Is(err, repository.ErrInvalidCategory) {
+			return model.Post{}, fmt.Errorf("%w: %w", ErrInvalidCategory, err)
+		}
 		return model.Post{}, fmt.Errorf("%w: create post: %w", ErrInternal, err)
 	}
 
@@ -75,6 +94,18 @@ func (s *PostService) GetAll(ctx context.Context) ([]model.Post, error) {
 		return nil, fmt.Errorf("%w: get all posts: %w", ErrInternal, err)
 	}
 
+	return posts, nil
+}
+
+// GetByCategory returns posts associated with a valid category ID.
+func (s *PostService) GetByCategory(ctx context.Context, categoryID int64) ([]model.Post, error) {
+	if categoryID <= 0 {
+		return nil, ErrInvalidCategory
+	}
+	posts, err := s.repo.GetPostsByCategory(ctx, categoryID)
+	if err != nil {
+		return nil, fmt.Errorf("%w: get posts by category: %w", ErrInternal, err)
+	}
 	return posts, nil
 }
 

@@ -19,17 +19,14 @@ func Connect(dbPath string) (*sql.DB, error) {
 		return nil, err
 	}
 
-	db, err := sql.Open("sqlite3", dbPath)
+	// Enable foreign keys for every connection opened by the SQL connection pool.
+	dsn := dbPath + "?_foreign_keys=on"
+	db, err := sql.Open("sqlite3", dsn)
 	if err != nil {
 		return nil, err
 	}
 
 	if err := db.Ping(); err != nil {
-		db.Close()
-		return nil, err
-	}
-
-	if _, err := db.Exec("PRAGMA foreign_keys = ON;"); err != nil {
 		db.Close()
 		return nil, err
 	}

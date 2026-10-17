@@ -1,17 +1,17 @@
 {{define "content"}}
     <section class="posts-page" aria-label="Browse posts">
-        <section class="filter-section" aria-label="Filter and sort posts">
+        <form class="filter-section" action="/posts" method="GET" aria-label="Filter and sort posts">
             <div class="filter-field">
                 <span id="category-filter-label" class="filter-label">Category</span>
                 <div class="filter-dropdown">
-                    <input type="hidden" name="category" value="{{if .SelectedCategory}}{{.SelectedCategory.ID}}{{end}}">
+                    <input type="hidden" name="category" value="{{if .SelectedCategory}}{{.SelectedCategory.ID}}{{else}}all{{end}}">
                     <button class="filter-trigger" type="button" role="combobox" aria-expanded="false"
                         aria-haspopup="listbox" aria-controls="category-options" aria-labelledby="category-filter-label category-filter-value">
                         <span id="category-filter-value">{{if .SelectedCategory}}{{.SelectedCategory.Name}}{{else}}All categories{{end}}</span>
                         <span class="dropdown-chevron" aria-hidden="true"></span>
                     </button>
                     <div id="category-options" class="filter-options" role="listbox" aria-labelledby="category-filter-label" hidden>
-                        <button type="button" role="option" data-value="" aria-selected="{{if .SelectedCategory}}false{{else}}true{{end}}">All categories</button>
+                        <button type="button" role="option" data-value="all" aria-selected="{{if .SelectedCategory}}false{{else}}true{{end}}">All categories</button>
                         {{range .Categories}}
                             <button type="button" role="option" data-value="{{.ID}}"
                                 aria-selected="{{if $.SelectedCategory}}{{if eq .ID $.SelectedCategory.ID}}true{{else}}false{{end}}{{else}}false{{end}}">{{.Name}}</button>
@@ -22,9 +22,9 @@
             <div class="filter-field">
                 <span id="posts-filter-label" class="filter-label">Posts</span>
                 <div class="filter-dropdown">
-                    <input type="hidden" name="scope" value="all">
+                    <input type="hidden" name="scope" value="all" disabled>
                     <button class="filter-trigger" type="button" role="combobox" aria-expanded="false"
-                        aria-haspopup="listbox" aria-controls="posts-options" aria-labelledby="posts-filter-label posts-filter-value">
+                        aria-haspopup="listbox" aria-controls="posts-options" aria-labelledby="posts-filter-label posts-filter-value" disabled title="Posts filtering is coming soon">
                         <span id="posts-filter-value">All posts</span>
                         <span class="dropdown-chevron" aria-hidden="true"></span>
                     </button>
@@ -38,9 +38,9 @@
             <div class="filter-field">
                 <span id="sort-filter-label" class="filter-label">Sort by</span>
                 <div class="filter-dropdown">
-                    <input type="hidden" name="sort" value="date-desc">
+                    <input type="hidden" name="sort" value="date-desc" disabled>
                     <button class="filter-trigger" type="button" role="combobox" aria-expanded="false"
-                        aria-haspopup="listbox" aria-controls="sort-options" aria-labelledby="sort-filter-label sort-filter-value">
+                        aria-haspopup="listbox" aria-controls="sort-options" aria-labelledby="sort-filter-label sort-filter-value" disabled title="Sorting is coming soon">
                         <span id="sort-filter-value">Date · Newest first</span>
                         <span class="dropdown-chevron" aria-hidden="true"></span>
                     </button>
@@ -52,8 +52,8 @@
                     </div>
                 </div>
             </div>
-            <button class="filter-apply" type="button" disabled title="Filtering and sorting are coming soon">Apply</button>
-        </section>
+            <button class="filter-apply" type="submit">Apply</button>
+        </form>
 
         <section class="posts-section" aria-labelledby="posts-category-heading">
             <div class="posts-section-heading">

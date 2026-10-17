@@ -8,6 +8,7 @@ import (
 var (
 	ErrNotFound         = errors.New("not found")
 	ErrInvalidInput     = errors.New("invalid input")
+	ErrInvalidCategory  = fmt.Errorf("%w: select valid categories", ErrInvalidInput)
 	ErrInvalidEmail     = fmt.Errorf("%w: invalid email", ErrInvalidInput)
 	ErrInvalidUsername  = fmt.Errorf("%w: invalid username", ErrInvalidInput)
 	ErrConflict         = errors.New("conflict")

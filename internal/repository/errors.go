@@ -11,4 +11,5 @@ var (
 	ErrEmailConflict    = fmt.Errorf("%w: email is taken", ErrConflict)
 	ErrUsernameConflict = fmt.Errorf("%w: username is taken", ErrConflict)
 	ErrDatabase         = errors.New("database error")
+	ErrInvalidCategory  = errors.New("invalid category")
 )
