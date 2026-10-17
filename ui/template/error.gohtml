@@ -1,5 +1,9 @@
 {{define "content"}}
-<h2>{{.Code}} - {{.Title}}</h2>
-<p>{{.Message}}</p>
-<p><a href="/">&larr; Back to Home</a></p>
+    <section class="error-page" aria-labelledby="error-title">
+        <div>
+            <h2 id="error-title">Error</h2>
+            <p class="error-message">{{.Code}} {{.Message}}</p>
+            <a class="error-home-link" href="/">← Back to Home</a>
+        </div>
+    </section>
 {{end}}
