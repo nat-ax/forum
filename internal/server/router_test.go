@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	authPackage "github.com/markusnieminen1/basic-auth"
+	authConfig "github.com/markusnieminen1/basic-auth/setup"
 )
 
 func TestPostsValidatesCategoryBeforeDatabaseAccess(t *testing.T) {
@@ -20,14 +21,16 @@ func TestPostsValidatesCategoryBeforeDatabaseAccess(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// A closed database makes any query fail, so invalid input must be rejected first.
-	if err := db.Close(); err != nil {
-		t.Fatal(err)
-	}
 
+	authConfig.ProtectedRouteRequestPerInterval = 10_000
 	authApp, err := authPackage.NewAuthApp(authPackage.Config{DB: db})
 
 	if err != nil {
+		t.Fatal(err)
+	}
+
+	// A closed database makes any query fail, so invalid input must be rejected first.
+	if err := db.Close(); err != nil {
 		t.Fatal(err)
 	}
 
@@ -74,7 +77,7 @@ func TestHomeAndPostsNavigation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-
+	authConfig.ProtectedRouteRequestPerInterval = 10_000
 	svc := service.NewService(repository.NewRepository(db), authApp.AccountService)
 
 	h, err := handler.NewHandler(svc, authApp)
