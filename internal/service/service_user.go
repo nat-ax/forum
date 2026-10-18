@@ -6,45 +6,70 @@ import (
 	"fmt"
 	"forum/internal/model"
 	"forum/internal/repository"
+
+	"github.com/markusnieminen1/basic-auth/domain/customerrors"
+	authmodels "github.com/markusnieminen1/basic-auth/domain/sharedmodels"
+	authService "github.com/markusnieminen1/basic-auth/service"
+	authUser "github.com/markusnieminen1/basic-auth/store/user"
 )
 
 type UserService struct {
-	user *repository.UserRepository
+	user    *repository.UserRepository
+	account authService.AccountService
 }
 
-func NewUserService(userRepo *repository.UserRepository) *UserService {
-	return &UserService{userRepo}
+func NewUserService(userRepo *repository.UserRepository, accountRepo authService.AccountService) *UserService {
+	return &UserService{userRepo, accountRepo}
 }
 
-// Create creates a new unique user.
-// It returns ErrInvalidInput if username or email is invalid,
-// ErrConflict (or ErrEmailConflict/ErrUsernameConflict) if already taken,
+// Create creates a new unique user through the auth service.
+// It returns ErrInvalidEmail, ErrInvalidUsername or ErrInvalidPassword if the input
+// fails validation, ErrEmailConflict or ErrUsernameConflict if already taken,
 // or ErrInternal if creation fails.
-func (s *UserService) Create(ctx context.Context, input model.CreateUser) (int64, error) {
-	username, err := validateUsername(input.Username)
-	if err != nil {
-		return 0, fmt.Errorf("create user: %w", err)
-	}
+func (s *UserService) Create(ctx context.Context, input model.CreateUser) (authmodels.AuthCookies, error) {
 
-	email, err := validateEmail(input.Email)
-	if err != nil {
-		return 0, fmt.Errorf("create user: %w", err)
-	}
+	authCookies, err := s.account.Register(ctx,
+		authmodels.RegisterInput{Email: input.Email, Username: input.Username, Password: input.Password})
 
-	id, err := s.user.Create(ctx, email, username)
 	if err != nil {
+
 		switch {
-		case errors.Is(err, repository.ErrEmailConflict):
-			return 0, fmt.Errorf("create user: %w", ErrEmailConflict)
-		case errors.Is(err, repository.ErrUsernameConflict):
-			return 0, fmt.Errorf("create user: %w", ErrUsernameConflict)
-		case errors.Is(err, repository.ErrConflict):
-			return 0, fmt.Errorf("%w: create user: %w", ErrConflict, err)
+
+		case errorIsAny(err, customerrors.ErrEmailEmpty, customerrors.ErrEmailTooLong, customerrors.ErrEmailInvalid):
+			return authmodels.AuthCookies{}, fmt.Errorf("create user: %w", ErrInvalidEmail)
+
+		case errorIsAny(err, customerrors.ErrUsernameEmpty, customerrors.ErrUsernameTooShort,
+			customerrors.ErrUsernameTooLong, customerrors.ErrUsernameInvalidChar, customerrors.ErrUsernameForbiddenChar):
+			return authmodels.AuthCookies{}, fmt.Errorf("create user: %w", ErrInvalidUsername)
+
+		case errorIsAny(err, customerrors.ErrPasswordEmpty, customerrors.ErrPasswordTooShort, customerrors.ErrPasswordTooLong,
+			customerrors.ErrPasswordNeedsUpper, customerrors.ErrPasswordNeedsLower, customerrors.ErrPasswordNeedsDigit,
+			customerrors.ErrPasswordNeedsSymbol, customerrors.ErrPasswordForbiddenChar):
+			return authmodels.AuthCookies{}, fmt.Errorf("create user: %w", ErrInvalidPassword)
+
+		case errors.Is(err, authUser.ErrEmailTaken):
+			return authmodels.AuthCookies{}, fmt.Errorf("create user: %w", ErrEmailConflict)
+
+		case errors.Is(err, authUser.ErrUsernameTaken):
+			return authmodels.AuthCookies{}, fmt.Errorf("create user: %w", ErrUsernameConflict)
 		}
-		return 0, fmt.Errorf("%w: create user: %w", ErrInternal, err)
+
+		return authmodels.AuthCookies{}, fmt.Errorf("%w: create user: %w", ErrInternal, err)
 	}
 
-	return id, nil
+	return authCookies, nil
+}
+
+func errorIsAny(err error, targetErrors ...error) bool {
+
+	for _, target := range targetErrors {
+
+		if errors.Is(err, target) {
+			return true
+		}
+	}
+
+	return false
 }
 
 // GetByID retrieves a user by ID.
