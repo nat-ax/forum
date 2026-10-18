@@ -22,14 +22,15 @@
             <div class="filter-field">
                 <span id="posts-filter-label" class="filter-label">Posts</span>
                 <div class="filter-dropdown">
-                    <input type="hidden" name="scope" value="all" disabled>
+                    <input type="hidden" name="scope" value="{{.SelectedScope}}">
                     <button class="filter-trigger" type="button" role="combobox" aria-expanded="false"
-                        aria-haspopup="listbox" aria-controls="posts-options" aria-labelledby="posts-filter-label posts-filter-value" disabled title="Posts filtering is coming soon">
-                        <span id="posts-filter-value">All posts</span>
+                        aria-haspopup="listbox" aria-controls="posts-options" aria-labelledby="posts-filter-label posts-filter-value">
+                        <span id="posts-filter-value">{{if eq .SelectedScope "favorites"}}My favorites{{else}}All posts{{end}}</span>
                         <span class="dropdown-chevron" aria-hidden="true"></span>
                     </button>
                     <div id="posts-options" class="filter-options" role="listbox" aria-labelledby="posts-filter-label" hidden>
-                        <button type="button" role="option" data-value="all" aria-selected="true">All posts</button>
+                        <button type="button" role="option" data-value="all" aria-selected="{{eq .SelectedScope "all"}}">All posts</button>
+                        <button type="button" role="option" data-value="favorites" aria-selected="{{eq .SelectedScope "favorites"}}"{{if not .OwnerID}} disabled{{end}}>My favorites{{if not .OwnerID}} · Sign in{{end}}</button>
                         <button type="button" role="option" data-value="created" aria-selected="false" disabled>My created posts · Sign in</button>
                         <button type="button" role="option" data-value="liked" aria-selected="false" disabled>My liked posts · Sign in</button>
                     </div>
@@ -79,7 +80,7 @@
                         </div>
                     </li>
                 {{else}}
-                    <li class="empty-state">No posts yet.</li>
+                    <li class="empty-state">{{if eq .SelectedScope "favorites"}}No favorite posts match this filter. Save a post using its heart button.{{else}}No posts yet.{{end}}</li>
                 {{end}}
             </ul>
         </section>

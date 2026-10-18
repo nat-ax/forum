@@ -1142,6 +1142,36 @@ button {
     justify-content: center;
 }
 
+.favorite-form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.profile-favorites-list {
+    width: 100%;
+    margin: 0;
+    padding-left: 24px;
+    font: 700 20px/1.5 var(--nav);
+    letter-spacing: 1px;
+    overflow-wrap: anywhere;
+}
+
+.profile-favorites-list li + li {
+    margin-top: 12px;
+}
+
+.profile-favorites-list a,
+.profile-favorites-link {
+    color: var(--ink);
+    text-underline-offset: 4px;
+}
+
+.profile-favorites-link {
+    display: inline-block;
+    margin-top: 12px;
+    font: 700 16px var(--nav);
+}
+
 .comments-panel {
     margin-bottom: 20px;
     min-height: 180px;
