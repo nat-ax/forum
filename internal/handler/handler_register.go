@@ -2,12 +2,12 @@ package handler
 
 import (
 	"errors"
-	"log"
-	"net/http"
-	"strconv"
-
 	"forum/internal/model"
 	"forum/internal/service"
+	"log"
+	"net/http"
+
+	authhandlers "github.com/markusnieminen1/basic-auth/handlers"
 )
 
 type RegisterView struct {
@@ -18,13 +18,15 @@ type RegisterView struct {
 
 // HandleRegisterPage renders the registration page.
 func (h *Handler) HandleRegisterPage(w http.ResponseWriter, r *http.Request) {
-	// TODO: Update when Auth&Session is ready
-	if cookie, err := r.Cookie("session_token"); err == nil {
-		if ownerID, err := strconv.ParseInt(cookie.Value, 10, 64); err == nil && ownerID > 0 {
-			http.Redirect(w, r, "/", http.StatusSeeOther)
-			return
-		}
+
+	var userID *int64
+	userID = authhandlers.UserID(r)
+
+	if userID != nil {
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+		return
 	}
+
 	h.Render(w, http.StatusOK, "register", &RegisterView{})
 }
 
@@ -38,9 +40,11 @@ func (h *Handler) HandleRegisterSubmit(w http.ResponseWriter, r *http.Request) {
 	input := model.CreateUser{
 		Username: r.PostFormValue("username"),
 		Email:    r.PostFormValue("email"),
+		Password: r.PostFormValue("password"),
 	}
 
-	id, err := h.service.User.Create(r.Context(), input)
+	authCookies, err := h.service.User.Create(r.Context(), input)
+
 	if err != nil {
 		data := &RegisterView{Data: input}
 		switch {
@@ -50,6 +54,10 @@ func (h *Handler) HandleRegisterSubmit(w http.ResponseWriter, r *http.Request) {
 			return
 		case errors.Is(err, service.ErrInvalidUsername):
 			data.Error = "Invalid username format"
+			h.Render(w, http.StatusBadRequest, "register", data)
+			return
+		case errors.Is(err, service.ErrInvalidPassword):
+			data.Error = "Password does not meet the requirements"
 			h.Render(w, http.StatusBadRequest, "register", data)
 			return
 		case errors.Is(err, service.ErrEmailConflict):
@@ -71,13 +79,8 @@ func (h *Handler) HandleRegisterSubmit(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	http.SetCookie(w, &http.Cookie{
-		Name:     "session_token",
-		Value:    strconv.FormatInt(id, 10),
-		Path:     "/",
-		HttpOnly: true,
-		SameSite: http.SameSiteLaxMode,
-	})
+	http.SetCookie(w, authCookies.AccessToken)
+	http.SetCookie(w, authCookies.RefreshToken)
 
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }

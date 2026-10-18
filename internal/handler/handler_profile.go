@@ -6,6 +6,8 @@ import (
 	"forum/internal/service"
 	"net/http"
 	"strconv"
+
+	authhandlers "github.com/markusnieminen1/basic-auth/handlers"
 )
 
 type ProfileView struct {
@@ -15,6 +17,7 @@ type ProfileView struct {
 
 // HandleProfilePage renders user's profile page.
 func (h *Handler) HandleProfilePage(w http.ResponseWriter, r *http.Request) {
+
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil {
 		h.RenderError(w, http.StatusNotFound, "User not found")
@@ -33,11 +36,11 @@ func (h *Handler) HandleProfilePage(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var baseData BaseData
-	// TODO: update when Auth&Session is ready
-	if cookie, err := r.Cookie("session_token"); err == nil {
-		if ownerID, err := strconv.ParseInt(cookie.Value, 10, 64); err == nil {
-			baseData.OwnerID = ownerID
-		}
+
+	if userID := authhandlers.UserID(r); userID != nil {
+		// Logged in
+		baseData.OwnerID = *userID
+
 	}
 
 	templateName := "profile"
