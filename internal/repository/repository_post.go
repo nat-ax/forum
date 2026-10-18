@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strings"
 
 	"forum/internal/model"
 )
@@ -192,6 +193,14 @@ func (r *PostRepository) GetByCategory(ctx context.Context, categoryID int64) ([
 		)
 	}
 
+	if err := rows.Close(); err != nil {
+		return nil, fmt.Errorf("%w: closing post rows: %w", ErrDatabase, err)
+	}
+
+	if err := r.GetBulkCategories(ctx, r.db, posts); err != nil {
+		return nil, fmt.Errorf("%w: error fetching categories for posts: %w", ErrDatabase, err)
+	}
+
 	return posts, nil
 }
 
@@ -232,6 +241,14 @@ func (r *PostRepository) GetAllPosts(ctx context.Context) ([]model.Post, error) 
 
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("%w: get all posts: %w", ErrDatabase, err)
+	}
+
+	if err := rows.Close(); err != nil {
+		return nil, fmt.Errorf("%w: closing post rows: %w", ErrDatabase, err)
+	}
+
+	if err := r.GetBulkCategories(ctx, r.db, posts); err != nil {
+		return nil, fmt.Errorf("%w: error fetching categories for posts: %w", ErrDatabase, err)
 	}
 
 	return posts, nil
@@ -292,7 +309,7 @@ func (r *PostRepository) PatchPost(ctx context.Context, req model.PostPatchReq, 
 		VALUES (?, ?)
 		`
 		for _, categoryID := range req.CategoryIDs {
-			_, err := tx.ExecContext(ctx, query, categoryID, post.ID)
+			_, err := tx.ExecContext(ctx, query, post.ID, categoryID)
 			if err != nil {
 				return model.Post{}, fmt.Errorf(
 					"%w: inserting category %d to post %d at patch post: %w",
@@ -341,7 +358,7 @@ func (r *PostRepository) DeletePost(ctx context.Context, id int64) (string, erro
 	)
 
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return "", fmt.Errorf("%w: delete post id %d not found: %w", ErrNotFound, id, err)
 		}
 		return "", fmt.Errorf("%w: delete post id %d: %w", ErrDatabase, id, err)
@@ -361,24 +378,22 @@ func (r *PostRepository) GetPostCategories(
 
 	query := `
 	SELECT c.id, c.name 
-	FROM categories
+	FROM categories c
 	JOIN post_category pc ON pc.category_id = c.id
 	WHERE pc.post_id = ? 
 	ORDER BY c.name ASC, c.id ASC 
 	`
 
-	var categories []model.Category
-
 	rows, err := q.QueryContext(ctx, query, postID)
 	if err != nil {
 		return nil, fmt.Errorf("%w: error fetching categories for post %d: %w",
-			ErrDatabase,
-			postID,
-			err,
+			ErrDatabase, postID, err,
 		)
 	}
 
 	defer rows.Close()
+
+	categories := make([]model.Category, 0)
 
 	for rows.Next() {
 		var category model.Category
@@ -397,4 +412,63 @@ func (r *PostRepository) GetPostCategories(
 	}
 
 	return categories, nil
+}
+
+func (r *PostRepository) GetBulkCategories(ctx context.Context, q rowQuerier, posts []model.Post) error {
+
+	if len(posts) == 0 {
+		return nil
+	}
+
+	postIndexes := make(map[int64]int, len(posts))
+	placeholders := make([]string, len(posts))
+	args := make([]any, len(posts))
+
+	for i := range posts {
+		posts[i].Categories = make([]model.Category, 0)
+		postIndexes[posts[i].ID] = i
+		placeholders[i] = "?"
+		args[i] = posts[i].ID
+	}
+
+	query := `
+	SELECT pc.post_id, c.id, c.name 
+	FROM post_category pc
+	JOIN categories c ON c.id = pc.category_id 
+	WHERE pc.post_id IN (` + strings.Join(placeholders, ", ") + `)
+	ORDER BY c.name ASC, c.id ASC
+	`
+
+	rows, err := q.QueryContext(ctx, query, args...)
+	if err != nil {
+		return fmt.Errorf("%w: fetching categories: %w", ErrDatabase, err)
+	}
+
+	defer rows.Close()
+
+	for rows.Next() {
+		var postID int64
+		var category model.Category
+
+		if err := rows.Scan(
+			&postID,
+			&category.ID,
+			&category.Name,
+		); err != nil {
+			return fmt.Errorf("%w: error scanning categories for post %d: %w", ErrDatabase, postID, err)
+		}
+
+		index, ok := postIndexes[postID]
+		if !ok {
+			continue
+		}
+
+		posts[index].Categories = append(posts[index].Categories, category)
+	}
+
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("%w: iterating categories for posts: %w", ErrDatabase, err)
+	}
+
+	return nil
 }
