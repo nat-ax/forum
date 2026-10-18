@@ -19,6 +19,7 @@ func Router(h *handler.Handler) http.Handler {
 	crossOrigin := http.NewCrossOriginProtection()
 	mux.Handle("POST /posts/{id}/vote", crossOrigin.Handler(http.HandlerFunc(h.HandlePostVote)))
 	mux.Handle("POST /comments/{id}/vote", crossOrigin.Handler(http.HandlerFunc(h.HandleCommentVote)))
+	mux.Handle("POST /posts/{id}/favorite", crossOrigin.Handler(http.HandlerFunc(h.HandleFavorite)))
 
 	mux.HandleFunc("GET /register", h.HandleRegisterPage)
 	mux.HandleFunc("POST /register", h.HandleRegisterSubmit)

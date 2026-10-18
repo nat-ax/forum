@@ -14,6 +14,7 @@ type PostsView struct {
 	Categories       []model.Category
 	SelectedCategory *model.Category
 	SelectedSort     string
+	SelectedScope    string
 	Posts            []model.Post
 	PostVotes        map[int64]model.VoteSummary
 }
@@ -24,6 +25,7 @@ type PostView struct {
 	Comments     []model.Comment
 	PostVotes    model.VoteSummary
 	CommentVotes map[int64]model.VoteSummary
+	IsFavorite   bool
 }
 
 // HandlePosts renders a post detail when an ID is provided, or the posts list.
@@ -50,6 +52,19 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 		categoryID = id
 	}
 
+	scope := query.Get("scope")
+	if scope == "" {
+		scope = "all"
+	}
+	if scope != "all" && scope != "favorites" {
+		h.RenderError(w, http.StatusBadRequest, "Invalid posts filter")
+		return
+	}
+	if scope == "favorites" && postID == 0 && baseData.OwnerID == 0 {
+		h.renderFavoriteError(w, service.ErrUnauthorized)
+		return
+	}
+
 	if postID > 0 {
 		post, err := h.service.Post.GetByID(r.Context(), postID)
 		if err != nil {
@@ -71,12 +86,18 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 			h.renderPostsError(w, err)
 			return
 		}
+		isFavorite, err := h.service.Favorite.Contains(r.Context(), baseData.OwnerID, postID)
+		if err != nil {
+			h.renderFavoriteError(w, err)
+			return
+		}
 		h.Render(w, http.StatusOK, "postpage", &PostView{
 			BaseData:     baseData,
 			Post:         post,
 			Comments:     comments,
 			PostVotes:    postVotes[postID],
 			CommentVotes: commentVotes,
+			IsFavorite:   isFavorite,
 		})
 		return
 	}
@@ -100,13 +121,19 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 		sort = "date-desc"
 	}
 	var posts []model.Post
-	if selectedCategory != nil {
+	if scope == "favorites" {
+		posts, err = h.service.Favorite.GetPosts(r.Context(), baseData.OwnerID, categoryID, sort)
+	} else if selectedCategory != nil {
 		posts, err = h.service.Post.GetByCategory(r.Context(), categoryID, sort)
 	} else {
 		posts, err = h.service.Post.GetAll(r.Context(), sort)
 	}
 	if err != nil {
-		h.renderPostsError(w, err)
+		if scope == "favorites" {
+			h.renderFavoriteError(w, err)
+		} else {
+			h.renderPostsError(w, err)
+		}
 		return
 	}
 	postVotes, err := h.service.Vote.PostSummaries(r.Context(), baseData.OwnerID, 0)
@@ -119,6 +146,7 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 		Categories:       categories,
 		SelectedCategory: selectedCategory,
 		SelectedSort:     sort,
+		SelectedScope:    scope,
 		Posts:            posts,
 		PostVotes:        postVotes,
 	}
