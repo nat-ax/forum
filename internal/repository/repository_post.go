@@ -184,6 +184,20 @@ func (r *PostRepository) GetPostsByCategory(ctx context.Context, categoryID int6
 		ORDER BY p.created_at %s, p.id %s`, direction, direction), categoryID)
 }
 
+// GetFavorites returns the user's saved posts, optionally restricted to a category.
+func (r *PostRepository) GetFavorites(ctx context.Context, userID, categoryID int64) ([]model.Post, error) {
+	return r.getPosts(ctx, `
+		SELECT p.id, p.title, p.content, p.created_at
+		FROM posts p
+		JOIN post_favorites f ON f.post_id = p.id
+		WHERE f.user_id = ?
+			AND (? = 0 OR EXISTS (
+				SELECT 1 FROM post_categories pc
+				WHERE pc.post_id = p.id AND pc.category_id = ?
+			))
+		ORDER BY p.created_at DESC, p.id DESC`, userID, categoryID, categoryID)
+}
+
 func (r *PostRepository) getPosts(ctx context.Context, query string, args ...any) ([]model.Post, error) {
 	rows, err := r.db.QueryContext(ctx, query, args...)
 
