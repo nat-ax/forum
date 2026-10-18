@@ -20,6 +20,25 @@ func NewPostService(repo *repository.PostRepository) *PostService {
 	}
 }
 
+func (s *PostService) Search(ctx context.Context, searchQuery string) ([]model.Post, error) {
+
+	searchQuery = strings.TrimSpace(searchQuery)
+	if searchQuery == "" {
+		return nil, fmt.Errorf("%w: search query cannot be empty", ErrInvalidInput)
+	}
+
+	if len(searchQuery) > 200 {
+		return nil, fmt.Errorf("%w: search query exceeds 200 characters", ErrInvalidInput)
+	}
+
+	posts, err := s.repo.Search(ctx, searchQuery)
+	if err != nil {
+		return nil, fmt.Errorf("%w: error searching posts: %w", ErrInternal, err)
+	}
+
+	return posts, nil
+}
+
 func (s *PostService) Create(ctx context.Context, req model.PostReq) (model.Post, error) {
 
 	title := strings.TrimSpace(req.Title)
