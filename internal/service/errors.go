@@ -10,6 +10,7 @@ var (
 	ErrInvalidInput     = errors.New("invalid input")
 	ErrInvalidEmail     = fmt.Errorf("%w: invalid email", ErrInvalidInput)
 	ErrInvalidUsername  = fmt.Errorf("%w: invalid username", ErrInvalidInput)
+	ErrInvalidPassword  = fmt.Errorf("%w: invalid password", ErrInvalidInput)
 	ErrConflict         = errors.New("conflict")
 	ErrEmailConflict    = fmt.Errorf("%w: email is taken", ErrConflict)
 	ErrUsernameConflict = fmt.Errorf("%w: username is taken", ErrConflict)
