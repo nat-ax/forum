@@ -1,11 +1,20 @@
 {{define "content"}}
-<div>
-    <h2>{{.Data.Username}}</h2>
-    <p>joined {{.Data.CreatedAt}}</p>
-</div>
+    <section class="profile-page" aria-labelledby="profile-title">
+        <header class="profile-heading">
+            <h2 id="profile-title"><span>{{.Data.Username}}</span></h2>
+            <dl class="profile-details">
+                <div>
+                    <dt>Created date:</dt>
+                    <dd>{{.Data.CreatedAt}}</dd>
+                </div>
+            </dl>
+        </header>
 
-<div>
-    <h3>{{.Data.Username}}'s posts:</h3>
-    <p>TODO: add user's posts</p>
-</div>
+        <section class="profile-collection" aria-labelledby="profile-posts-title">
+            <h3 id="profile-posts-title">{{.Data.Username}}'s posts:</h3>
+            <div class="profile-panel">
+                <p>Coming soon.</p>
+            </div>
+        </section>
+    </section>
 {{end}}

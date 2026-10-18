@@ -129,7 +129,7 @@ func TestHomeAndPostsNavigation(t *testing.T) {
 			status int
 		}{
 			{"title=&content=Keep+my+draft", http.StatusBadRequest},
-			{"title=Merged+post&content=Created+after+merging+main", http.StatusSeeOther},
+			{"title=Merged+post&content=Created+after+merging+main&categories=1", http.StatusSeeOther},
 		} {
 			request := httptest.NewRequest(http.MethodPost, "/posts/new", strings.NewReader(tc.body))
 			request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
