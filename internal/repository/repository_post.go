@@ -97,6 +97,22 @@ func (r *PostRepository) CreatePost(ctx context.Context, req model.PostReq) (mod
 		return model.Post{}, fmt.Errorf("%w: create post: %w", ErrDatabase, err)
 	}
 
+	for _, categoryID := range req.CategoryIDs {
+		result, err := tx.ExecContext(ctx, `
+			INSERT INTO post_categories (post_id, category_id)
+			SELECT ?, id FROM categories WHERE id = ?`, post.ID, categoryID)
+		if err != nil {
+			return model.Post{}, fmt.Errorf("%w: link post categories: %w", ErrDatabase, err)
+		}
+		count, err := result.RowsAffected()
+		if err != nil {
+			return model.Post{}, fmt.Errorf("%w: count category links: %w", ErrDatabase, err)
+		}
+		if count == 0 {
+			return model.Post{}, fmt.Errorf("%w: category %d", ErrInvalidCategory, categoryID)
+		}
+	}
+
 	if err := tx.Commit(); err != nil {
 		return model.Post{}, fmt.Errorf("%w: create post: %w", ErrDatabase, err)
 	}
@@ -144,13 +160,22 @@ func (r *PostRepository) GetPostByID(ctx context.Context, id int64) (model.Post,
 }
 
 func (r *PostRepository) GetAllPosts(ctx context.Context) ([]model.Post, error) {
+	return r.getPosts(ctx, `SELECT id, title, content, created_at FROM posts`)
+}
 
-	rows, err := r.db.QueryContext(
-		ctx,
-		`SELECT id, title, content,  created_at
-	FROM posts
-	`,
-	)
+// GetPostsByCategory returns each post linked to the category once.
+func (r *PostRepository) GetPostsByCategory(ctx context.Context, categoryID int64) ([]model.Post, error) {
+	return r.getPosts(ctx, `
+		SELECT p.id, p.title, p.content, p.created_at
+		FROM posts p
+		WHERE EXISTS (
+			SELECT 1 FROM post_categories pc
+			WHERE pc.post_id = p.id AND pc.category_id = ?
+		)`, categoryID)
+}
+
+func (r *PostRepository) getPosts(ctx context.Context, query string, args ...any) ([]model.Post, error) {
+	rows, err := r.db.QueryContext(ctx, query, args...)
 
 	if err != nil {
 		return nil, fmt.Errorf("%w: get all posts: %w", ErrDatabase, err)
