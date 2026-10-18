@@ -71,7 +71,8 @@
                             <a class="post-title-link" href="/posts?id={{.ID}}">{{.Title}}</a>
                         </div>
                         <div class="post-meta">
-                            <p class="post-stats">By — · — comments · — likes</p>
+                            {{$votes := index $.PostVotes .ID}}
+                            <p class="post-stats">By — · — comments · {{$votes.Likes}} likes · {{$votes.Dislikes}} dislikes</p>
                             <span class="post-date">
                                 created at <time datetime="{{.CreatedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{.CreatedAt.Format "Jan 2, 2006 15:04"}}</time>
                             </span>
