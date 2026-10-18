@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	authPackage "github.com/markusnieminen1/basic-auth"
 )
 
 func TestPostsValidatesCategoryBeforeDatabaseAccess(t *testing.T) {
@@ -23,11 +25,20 @@ func TestPostsValidatesCategoryBeforeDatabaseAccess(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	h, err := handler.NewHandler(service.NewService(repository.NewRepository(db)))
+	authApp, err := authPackage.NewAuthApp(authPackage.Config{DB: db})
+
 	if err != nil {
 		t.Fatal(err)
 	}
-	router := Router(h)
+
+	svc := service.NewService(repository.NewRepository(db), authApp.AccountService)
+
+	h, err := handler.NewHandler(svc, authApp)
+
+	if err != nil {
+		t.Fatal(err)
+	}
+	router := Router(h, authApp)
 
 	for _, category := range []string{"", "invalid", "0", "-1", "9223372036854775808"} {
 		t.Run("category="+category, func(t *testing.T) {
@@ -58,11 +69,20 @@ func TestHomeAndPostsNavigation(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	h, err := handler.NewHandler(service.NewService(repository.NewRepository(db)))
+	authApp, err := authPackage.NewAuthApp(authPackage.Config{DB: db})
+
 	if err != nil {
 		t.Fatal(err)
 	}
-	router := Router(h)
+
+	svc := service.NewService(repository.NewRepository(db), authApp.AccountService)
+
+	h, err := handler.NewHandler(svc, authApp)
+
+	if err != nil {
+		t.Fatal(err)
+	}
+	router := Router(h, authApp)
 
 	cases := []struct {
 		path     string
