@@ -13,6 +13,7 @@ type PostsView struct {
 	BaseData
 	Categories       []model.Category
 	SelectedCategory *model.Category
+	SelectedSort     string
 	Posts            []model.Post
 }
 
@@ -79,11 +80,15 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 		h.renderPostsError(w, err)
 		return
 	}
+	sort := query.Get("sort")
+	if sort != "date-asc" {
+		sort = "date-desc"
+	}
 	var posts []model.Post
 	if selectedCategory != nil {
-		posts, err = h.service.Post.GetByCategory(r.Context(), categoryID)
+		posts, err = h.service.Post.GetByCategory(r.Context(), categoryID, sort)
 	} else {
-		posts, err = h.service.Post.GetAll(r.Context())
+		posts, err = h.service.Post.GetAll(r.Context(), sort)
 	}
 	if err != nil {
 		h.renderPostsError(w, err)
@@ -93,6 +98,7 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 		BaseData:         baseData,
 		Categories:       categories,
 		SelectedCategory: selectedCategory,
+		SelectedSort:     sort,
 		Posts:            posts,
 	}
 	h.Render(w, http.StatusOK, "posts", data)
