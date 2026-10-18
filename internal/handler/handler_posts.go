@@ -14,12 +14,15 @@ type PostsView struct {
 	Categories       []model.Category
 	SelectedCategory *model.Category
 	Posts            []model.Post
+	PostVotes        map[int64]model.VoteSummary
 }
 
 type PostView struct {
 	BaseData
-	Post     model.Post
-	Comments []model.Comment
+	Post         model.Post
+	Comments     []model.Comment
+	PostVotes    model.VoteSummary
+	CommentVotes map[int64]model.VoteSummary
 }
 
 // HandlePosts renders a post detail when an ID is provided, or the posts list.
@@ -57,10 +60,22 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 			h.renderPostsError(w, err)
 			return
 		}
+		postVotes, err := h.service.Vote.PostSummaries(r.Context(), baseData.OwnerID, postID)
+		if err != nil {
+			h.renderPostsError(w, err)
+			return
+		}
+		commentVotes, err := h.service.Vote.CommentSummaries(r.Context(), baseData.OwnerID, postID)
+		if err != nil {
+			h.renderPostsError(w, err)
+			return
+		}
 		h.Render(w, http.StatusOK, "postpage", &PostView{
-			BaseData: baseData,
-			Post:     post,
-			Comments: comments,
+			BaseData:     baseData,
+			Post:         post,
+			Comments:     comments,
+			PostVotes:    postVotes[postID],
+			CommentVotes: commentVotes,
 		})
 		return
 	}
@@ -89,11 +104,17 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 		h.renderPostsError(w, err)
 		return
 	}
+	postVotes, err := h.service.Vote.PostSummaries(r.Context(), baseData.OwnerID, 0)
+	if err != nil {
+		h.renderPostsError(w, err)
+		return
+	}
 	data := &PostsView{
 		BaseData:         baseData,
 		Categories:       categories,
 		SelectedCategory: selectedCategory,
 		Posts:            posts,
+		PostVotes:        postVotes,
 	}
 	h.Render(w, http.StatusOK, "posts", data)
 }
