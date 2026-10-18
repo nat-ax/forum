@@ -8,6 +8,8 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+
+	authhandlers "github.com/markusnieminen1/basic-auth/handlers"
 )
 
 type CreatePostView struct {
@@ -18,6 +20,16 @@ type CreatePostView struct {
 
 // HandleCreatePostPage renders the form for a new post.
 func (h *Handler) HandleCreatePostPage(w http.ResponseWriter, r *http.Request) {
+	var userID *int64
+	userID = authhandlers.UserID(r)
+
+	data := &CreatePostView{BaseData: postBaseData(r)}
+
+	if userID != nil {
+		// Logged in
+		data.BaseData.OwnerID = *userID
+	}
+
 	h.Render(w, http.StatusOK, "createpost", &CreatePostView{BaseData: postBaseData(r)})
 }
 
