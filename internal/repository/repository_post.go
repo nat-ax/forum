@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strings"
 
 	"forum/internal/model"
 )
@@ -159,19 +160,28 @@ func (r *PostRepository) GetPostByID(ctx context.Context, id int64) (model.Post,
 
 }
 
-func (r *PostRepository) GetAllPosts(ctx context.Context) ([]model.Post, error) {
-	return r.getPosts(ctx, `SELECT id, title, content, created_at FROM posts`)
+func (r *PostRepository) GetAllPosts(ctx context.Context, order string) ([]model.Post, error) {
+	direction := "DESC"
+	if strings.ToUpper(order) == "ASC" {
+		direction = "ASC"
+	}
+	return r.getPosts(ctx, fmt.Sprintf(`SELECT id, title, content, created_at FROM posts ORDER BY created_at %s, id %s`, direction, direction))
 }
 
 // GetPostsByCategory returns each post linked to the category once.
-func (r *PostRepository) GetPostsByCategory(ctx context.Context, categoryID int64) ([]model.Post, error) {
-	return r.getPosts(ctx, `
+func (r *PostRepository) GetPostsByCategory(ctx context.Context, categoryID int64, order string) ([]model.Post, error) {
+	direction := "DESC"
+	if strings.ToUpper(order) == "ASC" {
+		direction = "ASC"
+	}
+	return r.getPosts(ctx, fmt.Sprintf(`
 		SELECT p.id, p.title, p.content, p.created_at
 		FROM posts p
 		WHERE EXISTS (
 			SELECT 1 FROM post_categories pc
 			WHERE pc.post_id = p.id AND pc.category_id = ?
-		)`, categoryID)
+		)
+		ORDER BY p.created_at %s, p.id %s`, direction, direction), categoryID)
 }
 
 func (r *PostRepository) getPosts(ctx context.Context, query string, args ...any) ([]model.Post, error) {
