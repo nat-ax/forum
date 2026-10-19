@@ -32,7 +32,6 @@
                         <button type="button" role="option" data-value="all" aria-selected="{{eq .SelectedScope "all"}}">All posts</button>
                         <button type="button" role="option" data-value="favorites" aria-selected="{{eq .SelectedScope "favorites"}}"{{if not .OwnerID}} disabled{{end}}>My favorites{{if not .OwnerID}} · Sign in{{end}}</button>
                         <button type="button" role="option" data-value="created" aria-selected="false" disabled>My created posts · Sign in</button>
-                        <button type="button" role="option" data-value="liked" aria-selected="false" disabled>My liked posts · Sign in</button>
                     </div>
                 </div>
             </div>
