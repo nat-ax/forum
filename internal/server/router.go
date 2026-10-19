@@ -10,8 +10,8 @@ import (
 func Router(h *handler.Handler, authApp *authPackage.App) http.Handler {
 
 	mux := http.NewServeMux()
-  
-  crossOrigin := http.NewCrossOriginProtection()
+
+	crossOrigin := http.NewCrossOriginProtection()
 	fs := http.FileServer(http.Dir("./ui/static/"))
 
 	mux.Handle("/static/", http.StripPrefix("/static/", fs))
