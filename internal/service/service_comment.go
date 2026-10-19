@@ -91,7 +91,7 @@ func (s *CommentService) Delete(ctx context.Context, commentID int64) error {
 
 func buildCommentTree(comments []model.Comment) []*model.Comment {
 
-	commentsByID := make(map[int64]*model.Comment, 0)
+	commentsByID := make(map[int64]*model.Comment, len(comments))
 
 	for i := range comments {
 		comments[i].Replies = make([]*model.Comment, 0)
@@ -109,7 +109,6 @@ func buildCommentTree(comments []model.Comment) []*model.Comment {
 		if !exist {
 			continue
 		}
-
 		parent.Replies = append(parent.Replies, &comments[i])
 	}
 
