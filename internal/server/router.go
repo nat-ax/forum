@@ -10,7 +10,8 @@ import (
 func Router(h *handler.Handler, authApp *authPackage.App) http.Handler {
 
 	mux := http.NewServeMux()
-
+  
+  crossOrigin := http.NewCrossOriginProtection()
 	fs := http.FileServer(http.Dir("./ui/static/"))
 
 	mux.Handle("/static/", http.StripPrefix("/static/", fs))
@@ -20,6 +21,9 @@ func Router(h *handler.Handler, authApp *authPackage.App) http.Handler {
 	mux.Handle("GET /posts", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandlePosts)))
 	mux.Handle("GET /posts/new", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleCreatePostPage)))
 	mux.Handle("POST /posts/new", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleCreatePostSubmit)))
+
+	mux.Handle("POST /posts/{id}/vote", crossOrigin.Handler(http.HandlerFunc(h.HandlePostVote)))
+	mux.Handle("POST /comments/{id}/vote", crossOrigin.Handler(http.HandlerFunc(h.HandleCommentVote)))
 
 	mux.Handle("GET /register", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleRegisterPage)))
 	mux.Handle("POST /register", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleRegisterSubmit)))

@@ -11,6 +11,7 @@ type Service struct {
 	Category *CategoryService
 	Post     *PostService
 	Comment  *CommentService
+	Vote     *VoteService
 }
 
 func NewService(r *repository.Repository, accountRepo authService.AccountService) *Service {
@@ -19,5 +20,6 @@ func NewService(r *repository.Repository, accountRepo authService.AccountService
 		Category: NewCategoryService(r.Category),
 		Post:     NewPostService(r.Post),
 		Comment:  NewCommentService(r.Comment),
+		Vote:     NewVoteService(r.Vote, r.User),
 	}
 }
