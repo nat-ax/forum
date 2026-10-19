@@ -6,7 +6,9 @@ import (
 	"forum/internal/repository"
 	"forum/internal/service"
 	"log"
+	"maps"
 	"net/http"
+	"net/url"
 	"strconv"
 
 	authhandlers "github.com/markusnieminen1/goauth/handlers"
@@ -19,6 +21,7 @@ type PostsView struct {
 	SelectedSort     string
 	Posts            []model.Post
 	PostVotes        map[int64]model.VoteSummary
+	Pagination       model.Pagination
 }
 
 type PostView struct {
@@ -38,11 +41,17 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 
 	query := r.URL.Query()
 
-	var pageOffset int64
-	if pageNum, err := strconv.ParseInt(query.Get("page"), 10, 64); err == nil {
-		// Returns max number and since y is 0, minimum is 0.
-		pageOffset = max(pageNum*repository.MaxResultsPerPage-repository.MaxResultsPerPage, 0)
+	var pageNum int64 = 1
+	if query.Has("page") {
+		n, err := strconv.ParseInt(query.Get("page"), 10, 64)
+		if err != nil || n < 1 || n > 100000 {
+			h.RenderError(w, http.StatusBadRequest, "Invalid page")
+			return
+		}
+		pageNum = n
 	}
+
+	pageOffset := (pageNum - 1) * repository.MaxResultsPerPage
 
 	var postID int64
 	if query.Has("id") {
@@ -127,6 +136,25 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 		h.renderPostsError(w, err)
 		return
 	}
+
+	hasNext := len(posts) > repository.MaxResultsPerPage
+
+	if hasNext {
+		posts = posts[:repository.MaxResultsPerPage]
+	}
+
+	pagination := model.Pagination{
+		PageNum:     pageNum,
+		HasPrevious: pageNum > 1,
+		HasNext:     hasNext,
+		PreviousURL: pageUrlEnd(query, pageNum-1),
+		NextURL:     pageUrlEnd(query, pageNum+1),
+	}
+	if len(posts) > 0 {
+		pagination.From = pageOffset + 1
+		pagination.To = pageOffset + int64(len(posts))
+	}
+
 	data := &PostsView{
 		BaseData:         baseData,
 		Categories:       categories,
@@ -134,6 +162,7 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 		SelectedSort:     sort,
 		Posts:            posts,
 		PostVotes:        postVotes,
+		Pagination:       pagination,
 	}
 
 	if userID != nil {
@@ -146,13 +175,21 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 
 // postBaseData uses the temporary session cookie convention shared with the other pages.
 func postBaseData(r *http.Request) BaseData {
-	// TODO: Update when Auth&Session is ready
-	if cookie, err := r.Cookie("session_token"); err == nil {
-		if ownerID, err := strconv.ParseInt(cookie.Value, 10, 64); err == nil && ownerID > 0 {
-			return BaseData{OwnerID: ownerID}
-		}
+	var userID *int64
+	userID = authhandlers.UserID(r)
+
+	if userID != nil {
+		return BaseData{OwnerID: *userID}
 	}
+
 	return BaseData{}
+}
+
+// Copies the current query and edits page num, another parameters stay the same
+func pageUrlEnd(q url.Values, page int64) string {
+	q = maps.Clone(q)
+	q.Set("page", strconv.FormatInt(page, 10))
+	return "/posts?" + q.Encode()
 }
 
 func (h *Handler) renderPostsError(w http.ResponseWriter, err error) {
