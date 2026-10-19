@@ -14,6 +14,7 @@ func Router(h *handler.Handler) http.Handler {
 
 	mux.HandleFunc("GET /{$}", h.HandleHome)
 	mux.HandleFunc("GET /posts", h.HandlePosts)
+	mux.HandleFunc("GET /search", h.HandleSearch)
 	mux.HandleFunc("GET /posts/new", h.HandleCreatePostPage)
 	mux.HandleFunc("POST /posts/new", h.HandleCreatePostSubmit)
 	crossOrigin := http.NewCrossOriginProtection()
