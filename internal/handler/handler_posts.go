@@ -3,6 +3,7 @@ package handler
 import (
 	"errors"
 	"forum/internal/model"
+	"forum/internal/repository"
 	"forum/internal/service"
 	"log"
 	"net/http"
@@ -36,6 +37,13 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 	userID = authhandlers.UserID(r)
 
 	query := r.URL.Query()
+
+	var pageOffset int64
+	if pageNum, err := strconv.ParseInt(query.Get("page"), 10, 64); err == nil {
+		// Returns max number and since y is 0, minimum is 0.
+		pageOffset = max(pageNum*repository.MaxResultsPerPage-repository.MaxResultsPerPage, 0)
+	}
+
 	var postID int64
 	if query.Has("id") {
 		id, err := strconv.ParseInt(query.Get("id"), 10, 64)
@@ -106,9 +114,9 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 	}
 	var posts []model.Post
 	if selectedCategory != nil {
-		posts, err = h.service.Post.GetByCategory(r.Context(), categoryID, sort)
+		posts, err = h.service.Post.GetByCategory(r.Context(), categoryID, pageOffset, sort)
 	} else {
-		posts, err = h.service.Post.GetAll(r.Context(), sort)
+		posts, err = h.service.Post.GetAll(r.Context(), sort, pageOffset)
 	}
 	if err != nil {
 		h.renderPostsError(w, err)

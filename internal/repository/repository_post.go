@@ -10,6 +10,10 @@ import (
 	"forum/internal/model"
 )
 
+const (
+	MaxResultsPerPage = 10
+)
+
 type PostRepository struct {
 	db *sql.DB
 }
@@ -184,16 +188,20 @@ func (r *PostRepository) GetPostByID(ctx context.Context, id int64) (model.Post,
 
 }
 
-func (r *PostRepository) GetAllPosts(ctx context.Context, order string) ([]model.Post, error) {
+func (r *PostRepository) GetAllPosts(ctx context.Context, order string, pageOffset int64) ([]model.Post, error) {
 	direction := "DESC"
 	if strings.ToUpper(order) == "ASC" {
 		direction = "ASC"
 	}
-	return r.getPosts(ctx, fmt.Sprintf(`SELECT id, title, content, created_at FROM posts ORDER BY created_at %s, id %s`, direction, direction))
+	return r.getPosts(ctx, fmt.Sprintf(
+		`SELECT id, title, content, created_at 
+				FROM posts 
+				ORDER BY created_at %s, id %s
+				LIMIT %d OFFSET %d`, direction, direction, MaxResultsPerPage, pageOffset))
 }
 
 // GetPostsByCategory returns each post linked to the category once.
-func (r *PostRepository) GetPostsByCategory(ctx context.Context, categoryID int64, order string) ([]model.Post, error) {
+func (r *PostRepository) GetPostsByCategory(ctx context.Context, categoryID, pageOffset int64, order string) ([]model.Post, error) {
 	direction := "DESC"
 	if strings.ToUpper(order) == "ASC" {
 		direction = "ASC"
@@ -205,7 +213,8 @@ func (r *PostRepository) GetPostsByCategory(ctx context.Context, categoryID int6
 			SELECT 1 FROM post_categories pc
 			WHERE pc.post_id = p.id AND pc.category_id = ?
 		)
-		ORDER BY p.created_at %s, p.id %s`, direction, direction), categoryID)
+		ORDER BY p.created_at %s, p.id %s
+		LIMIT %d OFFSET %d`, direction, direction, MaxResultsPerPage, pageOffset), categoryID)
 }
 
 func (r *PostRepository) getPosts(ctx context.Context, query string, args ...any) ([]model.Post, error) {
