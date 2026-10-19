@@ -7,6 +7,8 @@ import (
 	"log"
 	"net/http"
 	"strconv"
+
+	authhandlers "github.com/markusnieminen1/goauth/handlers"
 )
 
 type PostsView struct {
@@ -29,6 +31,9 @@ type PostView struct {
 // HandlePosts renders a post detail when an ID is provided, or the posts list.
 func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 	baseData := postBaseData(r)
+
+	var userID *int64
+	userID = authhandlers.UserID(r)
 
 	query := r.URL.Query()
 	var postID int64
@@ -122,6 +127,12 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 		Posts:            posts,
 		PostVotes:        postVotes,
 	}
+
+	if userID != nil {
+		// Logged in
+		data.BaseData.OwnerID = *userID
+	}
+
 	h.Render(w, http.StatusOK, "posts", data)
 }
 

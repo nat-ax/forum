@@ -4,14 +4,17 @@ import (
 	"fmt"
 	"forum/internal/service"
 	"html/template"
+
+	authPackage "github.com/markusnieminen1/goauth"
 )
 
 type Handler struct {
 	service  *service.Service
 	template map[string]*template.Template
+	auth     *authPackage.App
 }
 
-func NewHandler(s *service.Service) (*Handler, error) {
+func NewHandler(s *service.Service, a *authPackage.App) (*Handler, error) {
 	tmpl, err := loadTemplates()
 	if err != nil {
 		return nil, err
@@ -20,6 +23,7 @@ func NewHandler(s *service.Service) (*Handler, error) {
 	return &Handler{
 		service:  s,
 		template: tmpl,
+		auth:     a,
 	}, nil
 }
 

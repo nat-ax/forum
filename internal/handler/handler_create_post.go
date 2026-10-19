@@ -8,6 +8,8 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+
+	authhandlers "github.com/markusnieminen1/goauth/handlers"
 )
 
 type CreatePostView struct {
@@ -20,7 +22,17 @@ type CreatePostView struct {
 
 // HandleCreatePostPage renders the form for a new post.
 func (h *Handler) HandleCreatePostPage(w http.ResponseWriter, r *http.Request) {
-	h.renderCreatePost(w, r, http.StatusOK, &CreatePostView{BaseData: postBaseData(r)})
+	var userID *int64
+	userID = authhandlers.UserID(r)
+
+	data := &CreatePostView{BaseData: postBaseData(r)}
+
+	if userID != nil {
+		// Logged in
+		data.BaseData.OwnerID = *userID
+	}
+
+	h.renderCreatePost(w, r, http.StatusOK, data)
 }
 
 // renderCreatePost loads category choices and preserves the draft on validation errors.
