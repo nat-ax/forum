@@ -8,8 +8,6 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
-
-	authhandlers "github.com/markusnieminen1/goauth/handlers"
 )
 
 type CreatePostView struct {
@@ -22,16 +20,7 @@ type CreatePostView struct {
 
 // HandleCreatePostPage renders the form for a new post.
 func (h *Handler) HandleCreatePostPage(w http.ResponseWriter, r *http.Request) {
-	var userID *int64
-	userID = authhandlers.UserID(r)
-
-	data := &CreatePostView{BaseData: postBaseData(r)}
-
-	if userID != nil {
-		// Logged in
-		data.BaseData.OwnerID = *userID
-	}
-
+	data := &CreatePostView{BaseData: h.baseData(r)}
 	h.renderCreatePost(w, r, http.StatusOK, data)
 }
 
@@ -76,7 +65,7 @@ func (h *Handler) HandleCreatePostSubmit(w http.ResponseWriter, r *http.Request)
 		}
 		input.CategoryIDs = append(input.CategoryIDs, id)
 	}
-	data := &CreatePostView{BaseData: postBaseData(r), Data: input}
+	data := &CreatePostView{BaseData: h.baseData(r), Data: input}
 	switch {
 	case input.Title == "":
 		data.Error = "Please enter a title."

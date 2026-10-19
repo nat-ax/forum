@@ -1,6 +1,7 @@
 package server
 
 import (
+	"fmt"
 	"forum/internal/database"
 	"forum/internal/handler"
 	"forum/internal/repository"
@@ -12,6 +13,7 @@ import (
 	"testing"
 
 	authPackage "github.com/markusnieminen1/goauth"
+	"github.com/markusnieminen1/goauth/domain/sharedmodels"
 	authConfig "github.com/markusnieminen1/goauth/setup"
 )
 
@@ -87,6 +89,16 @@ func TestHomeAndPostsNavigation(t *testing.T) {
 	}
 	router := Router(h, authApp)
 
+	userCookies, err := authApp.AccountService.Register(t.Context(), sharedmodels.RegisterInput{
+		Username: "navuser",
+		Email:    "navuser@example.com",
+		Password: "Password123!",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	userProfileLink := fmt.Sprintf(`href="/user/%d"`, *userCookies.UserID)
+
 	cases := []struct {
 		path     string
 		status   int
@@ -134,13 +146,22 @@ func TestHomeAndPostsNavigation(t *testing.T) {
 		})
 	}
 
+	attachAuthCookies := func(req *http.Request) {
+		if userCookies.AccessToken != nil {
+			req.AddCookie(userCookies.AccessToken)
+		}
+		if userCookies.RefreshToken != nil {
+			req.AddCookie(userCookies.RefreshToken)
+		}
+	}
+
 	t.Run("profile navigation on post pages", func(t *testing.T) {
 		for _, path := range []string{"/posts", "/posts?id=1", "/posts/new"} {
 			request := httptest.NewRequest(http.MethodGet, path, nil)
-			request.AddCookie(&http.Cookie{Name: "session_token", Value: "123"})
+			attachAuthCookies(request)
 			response := httptest.NewRecorder()
 			router.ServeHTTP(response, request)
-			if response.Code != http.StatusOK || !strings.Contains(response.Body.String(), `href="/user/123"`) {
+			if response.Code != http.StatusOK || !strings.Contains(response.Body.String(), userProfileLink) {
 				t.Errorf("GET %s should preserve profile navigation: status %d", path, response.Code)
 			}
 		}
@@ -156,14 +177,14 @@ func TestHomeAndPostsNavigation(t *testing.T) {
 		} {
 			request := httptest.NewRequest(http.MethodPost, "/posts/new", strings.NewReader(tc.body))
 			request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-			request.AddCookie(&http.Cookie{Name: "session_token", Value: "123"})
+			attachAuthCookies(request)
 			response := httptest.NewRecorder()
 			router.ServeHTTP(response, request)
 			if response.Code != tc.status {
 				t.Fatalf("POST /posts/new status = %d, want %d", response.Code, tc.status)
 			}
 			if tc.status == http.StatusBadRequest {
-				if !strings.Contains(response.Body.String(), `href="/user/123"`) || !strings.Contains(response.Body.String(), "Keep my draft") {
+				if !strings.Contains(response.Body.String(), userProfileLink) || !strings.Contains(response.Body.String(), "Keep my draft") {
 					t.Error("invalid submission should preserve the draft and profile navigation")
 				}
 				continue
@@ -173,12 +194,66 @@ func TestHomeAndPostsNavigation(t *testing.T) {
 				t.Fatalf("unexpected redirect: %q", location)
 			}
 			detailRequest := httptest.NewRequest(http.MethodGet, location, nil)
-			detailRequest.AddCookie(&http.Cookie{Name: "session_token", Value: "123"})
+			attachAuthCookies(detailRequest)
 			detail := httptest.NewRecorder()
 			router.ServeHTTP(detail, detailRequest)
-			if detail.Code != http.StatusOK || !strings.Contains(detail.Body.String(), "Created after merging main") || !strings.Contains(detail.Body.String(), `href="/user/123"`) {
+			if detail.Code != http.StatusOK || !strings.Contains(detail.Body.String(), "Created after merging main") || !strings.Contains(detail.Body.String(), userProfileLink) {
 				t.Error("new post detail should render the saved content and profile navigation")
 			}
+		}
+	})
+
+	t.Run("voting authentication and active vote state", func(t *testing.T) {
+		// Unauthenticated vote should fail with 401
+		unauthReq := httptest.NewRequest(http.MethodPost, "/posts/1/vote", strings.NewReader("vote=1"))
+		unauthReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		unauthRes := httptest.NewRecorder()
+		router.ServeHTTP(unauthRes, unauthReq)
+		if unauthRes.Code != http.StatusUnauthorized {
+			t.Errorf("unauthenticated vote status = %d, want %d", unauthRes.Code, http.StatusUnauthorized)
+		}
+
+		// Authenticated vote should succeed and redirect
+		authReq := httptest.NewRequest(http.MethodPost, "/posts/1/vote", strings.NewReader("vote=1"))
+		authReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		attachAuthCookies(authReq)
+		authRes := httptest.NewRecorder()
+		router.ServeHTTP(authRes, authReq)
+		if authRes.Code != http.StatusSeeOther {
+			t.Fatalf("authenticated vote status = %d, want %d", authRes.Code, http.StatusSeeOther)
+		}
+		if authRes.Header().Get("Location") != "/posts?id=1" {
+			t.Errorf("vote redirect location = %q, want %q", authRes.Header().Get("Location"), "/posts?id=1")
+		}
+
+		// Post page should show user logged in and active upvote
+		detailReq := httptest.NewRequest(http.MethodGet, "/posts?id=1", nil)
+		attachAuthCookies(detailReq)
+		detailRes := httptest.NewRecorder()
+		router.ServeHTTP(detailRes, detailReq)
+		if detailRes.Code != http.StatusOK {
+			t.Fatalf("GET /posts?id=1 status = %d, want %d", detailRes.Code, http.StatusOK)
+		}
+		if !strings.Contains(detailRes.Body.String(), userProfileLink) {
+			t.Error("post detail should show user profile link")
+		}
+		if !strings.Contains(detailRes.Body.String(), `value="1" aria-pressed="true"`) {
+			t.Error("post detail should show active upvote for the user")
+		}
+		if !strings.Contains(detailRes.Body.String(), `Like <span class="reaction-count">1</span>`) {
+			t.Error("post detail should show 1 like")
+		}
+
+		// Posts list should also reflect updated like count for the post
+		listReq := httptest.NewRequest(http.MethodGet, "/posts", nil)
+		attachAuthCookies(listReq)
+		listRes := httptest.NewRecorder()
+		router.ServeHTTP(listRes, listReq)
+		if listRes.Code != http.StatusOK {
+			t.Fatalf("GET /posts status = %d, want %d", listRes.Code, http.StatusOK)
+		}
+		if !strings.Contains(listRes.Body.String(), `1 likes · 0 dislikes`) {
+			t.Error("posts feed should show 1 likes for post 1")
 		}
 	})
 }
