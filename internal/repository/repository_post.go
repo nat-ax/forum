@@ -197,7 +197,7 @@ func (r *PostRepository) GetAllPosts(ctx context.Context, order string, pageOffs
 		`SELECT id, title, content, created_at 
 				FROM posts 
 				ORDER BY created_at %s, id %s
-				LIMIT %d OFFSET %d`, direction, direction, MaxResultsPerPage, pageOffset))
+				LIMIT %d OFFSET %d`, direction, direction, MaxResultsPerPage+1, pageOffset)) // +1 for pagination. If max 10, returns 11, there's another page.
 }
 
 // GetPostsByCategory returns each post linked to the category once.
@@ -214,7 +214,7 @@ func (r *PostRepository) GetPostsByCategory(ctx context.Context, categoryID, pag
 			WHERE pc.post_id = p.id AND pc.category_id = ?
 		)
 		ORDER BY p.created_at %s, p.id %s
-		LIMIT %d OFFSET %d`, direction, direction, MaxResultsPerPage, pageOffset), categoryID)
+		LIMIT %d OFFSET %d`, direction, direction, MaxResultsPerPage+1, pageOffset), categoryID) // +1 for pagination. If max 10, returns 11, there's another page.
 }
 
 func (r *PostRepository) getPosts(ctx context.Context, query string, args ...any) ([]model.Post, error) {
