@@ -26,16 +26,18 @@ func (r *CommentRepository) Create(ctx context.Context, req model.CommentReq, po
 	row := r.db.QueryRowContext(
 		ctx,
 		`
-	INSERT INTO comments (post_id, content)
-	VALUES (?, ?)
+	INSERT INTO comments (post_id, parent_id, content)
+	VALUES (?, ?, ?)
 	RETURNING id, post_id, content, created_at
 	`,
 		postID,
+		req.ParentID,
 		req.Content,
 	)
 	err := row.Scan(
 		&comment.ID,
 		&comment.PostID,
+		&comment.ParentID,
 		&comment.Content,
 		&comment.CreatedAt,
 	)

@@ -19,7 +19,7 @@ type PostsView struct {
 type PostView struct {
 	BaseData
 	Post     model.Post
-	Comments []model.Comment
+	Comments []*model.Comment
 }
 
 // HandlePosts renders a post detail when an ID is provided, or the posts list.
