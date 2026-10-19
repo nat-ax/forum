@@ -106,7 +106,7 @@ func TestHomeAndPostsNavigation(t *testing.T) {
 	}{
 		{"/", http.StatusOK, "/posts?category=1"},
 		{"/posts", http.StatusOK, "A reading note &lt;script&gt;alert(1)&lt;/script&gt;"},
-		{"/posts/new", http.StatusOK, `action="/posts/new" method="POST"`},
+		{"/posts/new", http.StatusSeeOther, ""},
 		{"/posts?category=1", http.StatusOK, `class="selected-category">Book`},
 		{"/posts?category=999", http.StatusNotFound, "Page not found"},
 		{"/posts?category=invalid", http.StatusBadRequest, "Invalid category"},
@@ -126,8 +126,11 @@ func TestHomeAndPostsNavigation(t *testing.T) {
 			if response.Code != tc.status {
 				t.Errorf("status = %d, want %d", response.Code, tc.status)
 			}
-			if !strings.Contains(response.Body.String(), tc.contains) {
+			if tc.contains != "" && !strings.Contains(response.Body.String(), tc.contains) {
 				t.Errorf("response missing %q", tc.contains)
+			}
+			if tc.path == "/posts/new" && response.Header().Get("Location") != "/login" {
+				t.Errorf("unauthenticated /posts/new redirect = %q, want /login", response.Header().Get("Location"))
 			}
 			if tc.path == "/posts" && !strings.Contains(response.Body.String(), `href="/posts?id=1"`) {
 				t.Error("posts list should link to the post detail")
@@ -164,10 +167,22 @@ func TestHomeAndPostsNavigation(t *testing.T) {
 			if response.Code != http.StatusOK || !strings.Contains(response.Body.String(), userProfileLink) {
 				t.Errorf("GET %s should preserve profile navigation: status %d", path, response.Code)
 			}
+			if path == "/posts/new" && !strings.Contains(response.Body.String(), `action="/posts/new" method="POST"`) {
+				t.Error("GET /posts/new should render form when authenticated")
+			}
 		}
 	})
 
 	t.Run("create post and preserve navigation", func(t *testing.T) {
+		// Unauthenticated submission should be rejected with 401
+		unauthReq := httptest.NewRequest(http.MethodPost, "/posts/new", strings.NewReader("title=Unauth&content=Should+fail&categories=1"))
+		unauthReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		unauthRes := httptest.NewRecorder()
+		router.ServeHTTP(unauthRes, unauthReq)
+		if unauthRes.Code != http.StatusUnauthorized {
+			t.Errorf("unauthenticated POST /posts/new status = %d, want %d", unauthRes.Code, http.StatusUnauthorized)
+		}
+
 		for _, tc := range []struct {
 			body   string
 			status int

@@ -20,6 +20,10 @@ type CreatePostView struct {
 
 // HandleCreatePostPage renders the form for a new post.
 func (h *Handler) HandleCreatePostPage(w http.ResponseWriter, r *http.Request) {
+	if h.requestOwnerID(r) == 0 {
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		return
+	}
 	data := &CreatePostView{BaseData: h.baseData(r)}
 	h.renderCreatePost(w, r, http.StatusOK, data)
 }
@@ -41,6 +45,10 @@ func (h *Handler) renderCreatePost(w http.ResponseWriter, r *http.Request, statu
 
 // HandleCreatePostSubmit saves a new post and redirects to its detail page.
 func (h *Handler) HandleCreatePostSubmit(w http.ResponseWriter, r *http.Request) {
+	if h.requestOwnerID(r) == 0 {
+		h.RenderError(w, http.StatusUnauthorized, "Please sign in to create a post.")
+		return
+	}
 	r.Body = http.MaxBytesReader(w, r.Body, 256<<10)
 	if err := r.ParseForm(); err != nil {
 		var sizeError *http.MaxBytesError
