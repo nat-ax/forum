@@ -107,12 +107,7 @@ func (s *PostService) GetByID(ctx context.Context, id int64) (model.Post, error)
 }
 
 func (s *PostService) GetAll(ctx context.Context, sort string) ([]model.Post, error) {
-	order := "DESC"
-	if sort == "date-asc" {
-		order = "ASC"
-	}
-
-	posts, err := s.repo.GetAllPosts(ctx, order)
+	posts, err := s.repo.GetAllPosts(ctx, sort)
 	if err != nil {
 		return nil, fmt.Errorf("%w: get all posts: %w", ErrInternal, err)
 	}
@@ -125,11 +120,7 @@ func (s *PostService) GetByCategory(ctx context.Context, categoryID int64, sort 
 	if categoryID <= 0 {
 		return nil, ErrInvalidCategory
 	}
-	order := "DESC"
-	if sort == "date-asc" {
-		order = "ASC"
-	}
-	posts, err := s.repo.GetPostsByCategory(ctx, categoryID, order)
+	posts, err := s.repo.GetPostsByCategory(ctx, categoryID, sort)
 	if err != nil {
 		return nil, fmt.Errorf("%w: get posts by category: %w", ErrInternal, err)
 	}
