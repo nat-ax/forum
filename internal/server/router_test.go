@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	authPackage "github.com/markusnieminen1/basic-auth"
-	authConfig "github.com/markusnieminen1/basic-auth/setup"
+	authPackage "github.com/markusnieminen1/goauth"
+	authConfig "github.com/markusnieminen1/goauth/setup"
 )
 
 func TestPostsValidatesCategoryBeforeDatabaseAccess(t *testing.T) {

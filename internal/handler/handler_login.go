@@ -7,9 +7,9 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/markusnieminen1/basic-auth/domain/sharedmodels"
-	authhandlers "github.com/markusnieminen1/basic-auth/handlers"
-	authService "github.com/markusnieminen1/basic-auth/service"
+	"github.com/markusnieminen1/goauth/domain/sharedmodels"
+	authhandlers "github.com/markusnieminen1/goauth/handlers"
+	authService "github.com/markusnieminen1/goauth/service"
 )
 
 type LoginView struct {

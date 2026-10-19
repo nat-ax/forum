@@ -10,7 +10,7 @@ import (
 	"net/http"
 	"time"
 
-	authPackage "github.com/markusnieminen1/basic-auth"
+	authPackage "github.com/markusnieminen1/goauth"
 )
 
 func Run(cfg *config.Config, db *sql.DB) error {

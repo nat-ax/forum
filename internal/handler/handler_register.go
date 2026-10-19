@@ -7,7 +7,7 @@ import (
 	"log"
 	"net/http"
 
-	authhandlers "github.com/markusnieminen1/basic-auth/handlers"
+	authhandlers "github.com/markusnieminen1/goauth/handlers"
 )
 
 type RegisterView struct {

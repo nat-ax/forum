@@ -4,7 +4,7 @@ import (
 	"forum/internal/handler"
 	"net/http"
 
-	authPackage "github.com/markusnieminen1/basic-auth"
+	authPackage "github.com/markusnieminen1/goauth"
 )
 
 func Router(h *handler.Handler, authApp *authPackage.App) http.Handler {

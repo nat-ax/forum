@@ -5,7 +5,7 @@ import (
 	"forum/internal/service"
 	"html/template"
 
-	authPackage "github.com/markusnieminen1/basic-auth"
+	authPackage "github.com/markusnieminen1/goauth"
 )
 
 type Handler struct {

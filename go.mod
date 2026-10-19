@@ -3,7 +3,7 @@ module forum
 go 1.26.2
 
 require (
-	github.com/markusnieminen1/basic-auth v0.0.9
+	github.com/markusnieminen1/goauth v0.0.1
 	github.com/mattn/go-sqlite3 v1.14.52
 )
 

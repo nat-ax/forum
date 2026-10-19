@@ -7,10 +7,10 @@ import (
 	"forum/internal/model"
 	"forum/internal/repository"
 
-	"github.com/markusnieminen1/basic-auth/domain/customerrors"
-	authmodels "github.com/markusnieminen1/basic-auth/domain/sharedmodels"
-	authService "github.com/markusnieminen1/basic-auth/service"
-	authUser "github.com/markusnieminen1/basic-auth/store/user"
+	"github.com/markusnieminen1/goauth/domain/customerrors"
+	authmodels "github.com/markusnieminen1/goauth/domain/sharedmodels"
+	authService "github.com/markusnieminen1/goauth/service"
+	authUser "github.com/markusnieminen1/goauth/store/user"
 )
 
 type UserService struct {

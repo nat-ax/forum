@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"strconv"
 
-	authhandlers "github.com/markusnieminen1/basic-auth/handlers"
+	authhandlers "github.com/markusnieminen1/goauth/handlers"
 )
 
 type ProfileView struct {

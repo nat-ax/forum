@@ -3,7 +3,7 @@ package service
 import (
 	"forum/internal/repository"
 
-	authService "github.com/markusnieminen1/basic-auth/service"
+	authService "github.com/markusnieminen1/goauth/service"
 )
 
 type Service struct {

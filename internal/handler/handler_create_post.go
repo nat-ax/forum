@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	authhandlers "github.com/markusnieminen1/basic-auth/handlers"
+	authhandlers "github.com/markusnieminen1/goauth/handlers"
 )
 
 type CreatePostView struct {
