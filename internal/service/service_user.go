@@ -39,7 +39,7 @@ func (s *UserService) Create(ctx context.Context, input model.CreateUser) (authm
 			return authmodels.AuthCookies{}, fmt.Errorf("create user: %w", ErrInvalidEmail)
 
 		case errorIsAny(err, customerrors.ErrUsernameEmpty, customerrors.ErrUsernameTooShort,
-			customerrors.ErrUsernameTooLong, customerrors.ErrUsernameInvalidChar, customerrors.ErrUsernameForbiddenChar):
+			customerrors.ErrUsernameTooLong, customerrors.ErrUsernameInvalidChar, customerrors.ErrUsernameForbiddenChar, customerrors.ErrUsernameNoLetters):
 			return authmodels.AuthCookies{}, fmt.Errorf("create user: %w", ErrInvalidUsername)
 
 		case errorIsAny(err, customerrors.ErrPasswordEmpty, customerrors.ErrPasswordTooShort, customerrors.ErrPasswordTooLong,
