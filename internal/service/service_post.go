@@ -145,12 +145,27 @@ func (s *PostService) GetLiked(ctx context.Context, userID, categoryID int64, so
 	return posts, nil
 }
 
+// GetCreated returns the current user's posts, with optional category filtering and sorting.
+func (s *PostService) GetCreated(ctx context.Context, userID, categoryID int64, sort string) ([]model.Post, error) {
+	if userID <= 0 {
+		return nil, ErrUnauthorized
+	}
+	if categoryID < 0 {
+		return nil, ErrInvalidCategory
+	}
+	posts, err := s.repo.GetPostsByUserID(ctx, userID, categoryID, sort)
+	if err != nil {
+		return nil, fmt.Errorf("%w: get created posts: %w", ErrInternal, err)
+	}
+	return posts, nil
+}
+
 func (s *PostService) GetByUserID(ctx context.Context, userID int64) ([]model.Post, error) {
 	if userID <= 0 {
 		return nil, fmt.Errorf("%w: invalid user id %d", ErrInvalidInput, userID)
 	}
 
-	posts, err := s.repo.GetPostsByUserID(ctx, userID)
+	posts, err := s.repo.GetPostsByUserID(ctx, userID, 0, "date-desc")
 	if err != nil {
 		return nil, fmt.Errorf("%w: get posts by user id: %w", ErrInternal, err)
 	}

@@ -56,7 +56,7 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 	if scope == "" {
 		scope = "all"
 	}
-	if scope != "all" && scope != "favorites" && scope != "liked" {
+	if scope != "all" && scope != "favorites" && scope != "liked" && scope != "created" {
 		h.RenderError(w, http.StatusBadRequest, "Invalid posts filter")
 		return
 	}
@@ -129,6 +129,8 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 		posts, err = h.service.Favorite.GetPosts(r.Context(), baseData.OwnerID, categoryID, sort)
 	} else if scope == "liked" {
 		posts, err = h.service.Post.GetLiked(r.Context(), baseData.OwnerID, categoryID, sort)
+	} else if scope == "created" {
+		posts, err = h.service.Post.GetCreated(r.Context(), baseData.OwnerID, categoryID, sort)
 	} else if selectedCategory != nil {
 		posts, err = h.service.Post.GetByCategory(r.Context(), categoryID, sort)
 	} else {
