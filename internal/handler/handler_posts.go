@@ -56,12 +56,12 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 	if scope == "" {
 		scope = "all"
 	}
-	if scope != "all" && scope != "favorites" {
+	if scope != "all" && scope != "favorites" && scope != "liked" {
 		h.RenderError(w, http.StatusBadRequest, "Invalid posts filter")
 		return
 	}
-	if scope == "favorites" && postID == 0 && baseData.OwnerID == 0 {
-		h.renderFavoriteError(w, service.ErrUnauthorized)
+	if scope != "all" && postID == 0 && baseData.OwnerID == 0 {
+		h.RenderError(w, http.StatusUnauthorized, "Please sign in to use this posts filter.")
 		return
 	}
 
@@ -127,6 +127,8 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 	var posts []model.Post
 	if scope == "favorites" {
 		posts, err = h.service.Favorite.GetPosts(r.Context(), baseData.OwnerID, categoryID, sort)
+	} else if scope == "liked" {
+		posts, err = h.service.Post.GetLiked(r.Context(), baseData.OwnerID, categoryID, sort)
 	} else if selectedCategory != nil {
 		posts, err = h.service.Post.GetByCategory(r.Context(), categoryID, sort)
 	} else {

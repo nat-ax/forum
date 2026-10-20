@@ -212,6 +212,20 @@ func (r *PostRepository) GetFavorites(ctx context.Context, userID, categoryID in
 		`+postOrderByQueryClause(sortBy), userID, categoryID, categoryID)
 }
 
+// GetLikedPosts returns posts the user currently likes, optionally restricted to a category.
+func (r *PostRepository) GetLikedPosts(ctx context.Context, userID, categoryID int64, sortBy string) ([]model.Post, error) {
+	return r.getPosts(ctx, `
+		SELECT p.id, p.title, p.content, p.created_at
+		FROM posts p
+		JOIN post_votes pv ON pv.post_id = p.id
+		WHERE pv.user_id = ? AND pv.vote = 1
+			AND (? = 0 OR EXISTS (
+				SELECT 1 FROM post_categories pc
+				WHERE pc.post_id = p.id AND pc.category_id = ?
+			))
+		`+postOrderByQueryClause(sortBy), userID, categoryID, categoryID)
+}
+
 func (r *PostRepository) getPosts(ctx context.Context, query string, args ...any) ([]model.Post, error) {
 	rows, err := r.db.QueryContext(ctx, query, args...)
 
