@@ -61,6 +61,7 @@ func (h *Handler) HandleCreatePostSubmit(w http.ResponseWriter, r *http.Request)
 	}
 
 	input := model.PostReq{
+		UserID:  h.requestOwnerID(r),
 		Title:   strings.TrimSpace(r.PostFormValue("title")),
 		Content: r.PostFormValue("content"),
 	}
@@ -91,6 +92,10 @@ func (h *Handler) HandleCreatePostSubmit(w http.ResponseWriter, r *http.Request)
 
 	post, err := h.service.Post.Create(r.Context(), input)
 	if err != nil {
+		if errors.Is(err, service.ErrUnauthorized) {
+			h.RenderError(w, http.StatusUnauthorized, "Please sign in to create a post.")
+			return
+		}
 		if errors.Is(err, service.ErrInvalidCategory) {
 			data.Error = "Please select valid categories."
 			h.renderCreatePost(w, r, http.StatusBadRequest, data)

@@ -1091,6 +1091,16 @@ button {
     margin: 0;
 }
 
+.post-stats a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.post-stats a:hover {
+    color: var(--clay);
+}
+
 .post-date {
     white-space: nowrap;
 }
@@ -1173,6 +1183,11 @@ button {
     flex-wrap: wrap;
     gap: 16px 28px;
     margin-bottom: 22px;
+}
+
+.post-detail .post-meta {
+    margin: -10px 0 18px;
+    padding: 0 4px;
 }
 
 .post-heading h2 {
@@ -1570,6 +1585,19 @@ a.post-category-tag:hover {
     border: 1px solid #ffffff60;
     border-radius: 32px;
     background: #fffdf9bd;
+}
+
+.profile-panel:has(.post-title-list) {
+    display: block;
+    min-height: auto;
+}
+
+.profile-panel .post-title-list {
+    width: 100%;
+}
+
+.profile-panel .post-row:last-child {
+    border-bottom: none;
 }
 
 .profile-panel p {
