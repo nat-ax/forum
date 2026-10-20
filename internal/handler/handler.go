@@ -50,6 +50,7 @@ func loadTemplates() (map[string]*template.Template, error) {
 		"home",
 		"postpage",
 		"posts",
+		"search",
 		"createpost",
 		"login",
 		"register",
