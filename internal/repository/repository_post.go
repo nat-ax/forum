@@ -199,12 +199,8 @@ func (r *PostRepository) GetPostsByCategory(ctx context.Context, categoryID int6
 }
 
 // GetFavorites returns the user's saved posts, optionally restricted to a category.
-func (r *PostRepository) GetFavorites(ctx context.Context, userID, categoryID int64, order string) ([]model.Post, error) {
-	direction := "DESC"
-	if strings.ToUpper(order) == "ASC" {
-		direction = "ASC"
-	}
-	return r.getPosts(ctx, fmt.Sprintf(`
+func (r *PostRepository) GetFavorites(ctx context.Context, userID, categoryID int64, sortBy string) ([]model.Post, error) {
+	return r.getPosts(ctx, `
 		SELECT p.id, p.title, p.content, p.created_at
 		FROM posts p
 		JOIN post_favorites f ON f.post_id = p.id
@@ -213,7 +209,7 @@ func (r *PostRepository) GetFavorites(ctx context.Context, userID, categoryID in
 				SELECT 1 FROM post_categories pc
 				WHERE pc.post_id = p.id AND pc.category_id = ?
 			))
-		ORDER BY p.created_at %s, p.id %s`, direction, direction), userID, categoryID, categoryID)
+		`+postOrderByQueryClause(sortBy), userID, categoryID, categoryID)
 }
 
 func (r *PostRepository) getPosts(ctx context.Context, query string, args ...any) ([]model.Post, error) {
