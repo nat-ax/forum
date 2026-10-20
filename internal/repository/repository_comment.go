@@ -23,27 +23,31 @@ func (r *CommentRepository) Create(ctx context.Context, req model.CommentReq, po
 
 	var comment model.Comment
 
+	var parentID sql.NullInt64
+
 	row := r.db.QueryRowContext(
 		ctx,
 		`
 	INSERT INTO comments (post_id, parent_id, content)
 	VALUES (?, ?, ?)
-	RETURNING id, post_id, content, created_at
+	RETURNING id, post_id, parent_id, content, created_at
 	`,
 		postID,
 		req.ParentID,
 		req.Content,
 	)
-	err := row.Scan(
+	if err := row.Scan(
 		&comment.ID,
 		&comment.PostID,
-		&comment.ParentID,
+		&parentID,
 		&comment.Content,
 		&comment.CreatedAt,
-	)
-
-	if err != nil {
+	); err != nil {
 		return model.Comment{}, fmt.Errorf("%w, error creating comment: %w", ErrDatabase, err)
+	}
+
+	if parentID.Valid {
+		comment.ParentID = &parentID.Int64
 	}
 
 	return comment, nil
@@ -56,7 +60,7 @@ func (r *CommentRepository) GetByPostID(ctx context.Context, postID int64) ([]mo
 	rows, err := r.db.QueryContext(
 		ctx,
 		`
-	SELECT id, post_id, content, created_at
+	SELECT id, post_id, parent_id, content, created_at
 	FROM comments
 	WHERE post_id = ? 
 	`, postID)
@@ -69,16 +73,21 @@ func (r *CommentRepository) GetByPostID(ctx context.Context, postID int64) ([]mo
 
 	for rows.Next() {
 		var comment model.Comment
-		err := rows.Scan(
+		var parentID sql.NullInt64
+		if err := rows.Scan(
 			&comment.ID,
 			&comment.PostID,
+			&parentID,
 			&comment.Content,
 			&comment.CreatedAt,
-		)
-
-		if err != nil {
+		); err != nil {
 			return nil, fmt.Errorf("%w: error scanning comments: %w", ErrDatabase, err)
 		}
+
+		if parentID.Valid {
+			comment.ParentID = &parentID.Int64
+		}
+
 		comments = append(comments, comment)
 	}
 
@@ -93,28 +102,35 @@ func (r *CommentRepository) Patch(ctx context.Context, req model.CommentPatchReq
 
 	var comment model.Comment
 
+	var parentID sql.NullInt64
+
 	err := r.db.QueryRowContext(
 		ctx,
 		`
 	UPDATE comments SET 
 	content = COALESCE(?, content)
 	WHERE id = ? 
-	RETURNING id, post_id, content, created_at
+	RETURNING id, post_id, parent_id, content, created_at
 	`,
 		req.Content,
 		commentID,
 	).Scan(
 		&comment.ID,
 		&comment.PostID,
+		&parentID,
 		&comment.Content,
 		&comment.CreatedAt,
 	)
 
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return model.Comment{}, fmt.Errorf("%w, error pathching comment id %d: %w", ErrNotFound, commentID, err)
+			return model.Comment{}, fmt.Errorf("%w, error patching comment id %d: %w", ErrNotFound, commentID, err)
 		}
 		return model.Comment{}, fmt.Errorf("%w, error patching comment id %d: %w", ErrDatabase, commentID, err)
+	}
+
+	if parentID.Valid {
+		comment.ParentID = &parentID.Int64
 	}
 
 	return comment, nil
