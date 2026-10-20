@@ -116,10 +116,14 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 		h.renderPostsError(w, err)
 		return
 	}
+
 	sort := query.Get("sort")
-	if sort != "date-asc" {
+	switch sort {
+	case "date-asc", "rating-desc", "rating-asc":
+	default:
 		sort = "date-desc"
 	}
+
 	var posts []model.Post
 	if scope == "favorites" {
 		posts, err = h.service.Favorite.GetPosts(r.Context(), baseData.OwnerID, categoryID, sort)

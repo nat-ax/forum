@@ -38,17 +38,17 @@
             <div class="filter-field">
                 <span id="sort-filter-label" class="filter-label">Sort by</span>
                 <div class="filter-dropdown">
-                    <input type="hidden" name="sort" value="{{if eq .SelectedSort "date-asc"}}date-asc{{else}}date-desc{{end}}">
+                    <input type="hidden" name="sort" value="{{if .SelectedSort}}{{.SelectedSort}}{{else}}date-desc{{end}}">
                     <button class="filter-trigger" type="button" role="combobox" aria-expanded="false"
                         aria-haspopup="listbox" aria-controls="sort-options" aria-labelledby="sort-filter-label sort-filter-value">
-                        <span id="sort-filter-value">{{if eq .SelectedSort "date-asc"}}Date · Oldest first{{else}}Date · Newest first{{end}}</span>
+                        <span id="sort-filter-value">{{if eq .SelectedSort "date-asc"}}Date · Oldest first{{else if eq .SelectedSort "rating-desc"}}Rating · High to low{{else if eq .SelectedSort "rating-asc"}}Rating · Low to high{{else}}Date · Newest first{{end}}</span>
                         <span class="dropdown-chevron" aria-hidden="true"></span>
                     </button>
                     <div id="sort-options" class="filter-options" role="listbox" aria-labelledby="sort-filter-label" hidden>
-                        <button type="button" role="option" data-value="date-desc" aria-selected="{{if eq .SelectedSort "date-asc"}}false{{else}}true{{end}}">Date · Newest first</button>
+                        <button type="button" role="option" data-value="date-desc" aria-selected="{{if or (eq .SelectedSort "date-desc") (not .SelectedSort)}}true{{else}}false{{end}}">Date · Newest first</button>
                         <button type="button" role="option" data-value="date-asc" aria-selected="{{if eq .SelectedSort "date-asc"}}true{{else}}false{{end}}">Date · Oldest first</button>
-                        <button type="button" role="option" data-value="likes-desc" aria-selected="false" disabled>Likes · High to low</button>
-                        <button type="button" role="option" data-value="likes-asc" aria-selected="false" disabled>Likes · Low to high</button>
+                        <button type="button" role="option" data-value="rating-desc" aria-selected="{{if eq .SelectedSort "rating-desc"}}true{{else}}false{{end}}">Rating · High to low</button>
+                        <button type="button" role="option" data-value="rating-asc" aria-selected="{{if eq .SelectedSort "rating-asc"}}true{{else}}false{{end}}">Rating · Low to high</button>
                     </div>
                 </div>
             </div>

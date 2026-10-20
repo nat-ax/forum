@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"strings"
 
 	"forum/internal/model"
 )
@@ -25,7 +24,7 @@ func (r *PostRepository) Search(ctx context.Context, searchQuery string) ([]mode
 	searchQuery = escapeLikeQuery(searchQuery)
 
 	query := `
-	SELECT id, title, content, created_at 
+	SELECT id, title, content, created_at
 	FROM posts
 	WHERE title LIKE ? ESCAPE '!'
 	ORDER BY created_at DESC, id DESC
@@ -184,28 +183,19 @@ func (r *PostRepository) GetPostByID(ctx context.Context, id int64) (model.Post,
 
 }
 
-func (r *PostRepository) GetAllPosts(ctx context.Context, order string) ([]model.Post, error) {
-	direction := "DESC"
-	if strings.ToUpper(order) == "ASC" {
-		direction = "ASC"
-	}
-	return r.getPosts(ctx, fmt.Sprintf(`SELECT id, title, content, created_at FROM posts ORDER BY created_at %s, id %s`, direction, direction))
+func (r *PostRepository) GetAllPosts(ctx context.Context, sortBy string) ([]model.Post, error) {
+	return r.getPosts(ctx, `SELECT p.id, p.title, p.content, p.created_at FROM posts p `+postOrderByQueryClause(sortBy))
 }
 
 // GetPostsByCategory returns each post linked to the category once.
-func (r *PostRepository) GetPostsByCategory(ctx context.Context, categoryID int64, order string) ([]model.Post, error) {
-	direction := "DESC"
-	if strings.ToUpper(order) == "ASC" {
-		direction = "ASC"
-	}
-	return r.getPosts(ctx, fmt.Sprintf(`
+func (r *PostRepository) GetPostsByCategory(ctx context.Context, categoryID int64, sortBy string) ([]model.Post, error) {
+	return r.getPosts(ctx, `
 		SELECT p.id, p.title, p.content, p.created_at
 		FROM posts p
 		WHERE EXISTS (
 			SELECT 1 FROM post_categories pc
 			WHERE pc.post_id = p.id AND pc.category_id = ?
-		)
-		ORDER BY p.created_at %s, p.id %s`, direction, direction), categoryID)
+		) `+postOrderByQueryClause(sortBy), categoryID)
 }
 
 // GetFavorites returns the user's saved posts, optionally restricted to a category.
