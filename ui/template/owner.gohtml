@@ -23,8 +23,17 @@
         <section class="profile-collection" aria-labelledby="profile-favorites-title">
             <h3 id="profile-favorites-title">Favorites:</h3>
             <div class="profile-panel">
-                <p>Coming soon.</p>
+                {{if .Favorites}}
+                    <ul class="profile-favorites-list">
+                        {{range .Favorites}}
+                            <li><a href="/posts?id={{.ID}}">{{.Title}}</a></li>
+                        {{end}}
+                    </ul>
+                {{else}}
+                    <p>No favorites yet. Save a post using its heart button.</p>
+                {{end}}
             </div>
+            <a class="profile-favorites-link" href="/posts?scope=favorites">View all favorites →</a>
         </section>
         <form class="profile-logout" action="/logout" method="POST">
             <button class="auth-submit" type="submit">Log out</button>

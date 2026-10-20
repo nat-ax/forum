@@ -25,6 +25,9 @@ func TestPostsValidatesCategoryBeforeDatabaseAccess(t *testing.T) {
 	}
 
 	authConfig.ProtectedRouteRequestPerInterval = 10_000
+	previousKeyFile := authConfig.JWT_KeyFile
+	authConfig.JWT_KeyFile = filepath.Join(t.TempDir(), "jwt_ed25519.pem")
+	t.Cleanup(func() { authConfig.JWT_KeyFile = previousKeyFile })
 	authApp, err := authPackage.NewAuthApp(authPackage.Config{DB: db})
 
 	if err != nil {
@@ -74,6 +77,9 @@ func TestHomeAndPostsNavigation(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	previousKeyFile := authConfig.JWT_KeyFile
+	authConfig.JWT_KeyFile = filepath.Join(t.TempDir(), "jwt_ed25519.pem")
+	t.Cleanup(func() { authConfig.JWT_KeyFile = previousKeyFile })
 	authApp, err := authPackage.NewAuthApp(authPackage.Config{DB: db})
 
 	if err != nil {

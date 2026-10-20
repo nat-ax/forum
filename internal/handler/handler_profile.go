@@ -10,7 +10,8 @@ import (
 
 type ProfileView struct {
 	BaseData
-	Data model.UserProfile
+	Data      model.UserProfile
+	Favorites []model.Post
 }
 
 // HandleProfilePage renders user's profile page.
@@ -36,12 +37,19 @@ func (h *Handler) HandleProfilePage(w http.ResponseWriter, r *http.Request) {
 	baseData := h.baseData(r)
 
 	templateName := "profile"
+	var favorites []model.Post
 	if id == baseData.OwnerID && baseData.OwnerID > 0 {
 		templateName = "owner"
+		favorites, err = h.service.Favorite.GetPosts(r.Context(), id, 0, "date-desc")
+		if err != nil {
+			h.renderFavoriteError(w, err)
+			return
+		}
 	}
 
 	h.Render(w, http.StatusOK, templateName, &ProfileView{
-		BaseData: baseData,
+		BaseData:  baseData,
+		Favorites: favorites,
 		Data: model.UserProfile{
 			Email:     data.Email,
 			Username:  data.Username,
