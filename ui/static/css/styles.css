@@ -1101,6 +1101,31 @@ button {
     display: inline-block;
 }
 
+.post-detail-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    min-width: 0;
+}
+
+.post-category-tag {
+    padding: 4px 10px;
+    border: 1px solid #8e6b5e40;
+    border-radius: 16px;
+    background: #f8f6f2b3;
+    color: var(--clay);
+    font: 700 15px/1.4 var(--nav);
+    letter-spacing: 1px;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+a.post-category-tag:hover {
+    border-color: var(--clay);
+    background: var(--paper);
+}
+
 .back-link {
     flex-shrink: 0;
     color: var(--clay);
