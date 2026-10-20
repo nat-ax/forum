@@ -7,6 +7,8 @@ import (
 	"log"
 	"net/http"
 	"strconv"
+
+	authhandlers "github.com/markusnieminen1/goauth/handlers"
 )
 
 type PostsView struct {
@@ -150,16 +152,14 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 		Posts:            posts,
 		PostVotes:        postVotes,
 	}
+
 	h.Render(w, http.StatusOK, "posts", data)
 }
 
-// postBaseData uses the temporary session cookie convention shared with the other pages.
+// postBaseData reads the user ID validated by the authentication middleware.
 func postBaseData(r *http.Request) BaseData {
-	// TODO: Update when Auth&Session is ready
-	if cookie, err := r.Cookie("session_token"); err == nil {
-		if ownerID, err := strconv.ParseInt(cookie.Value, 10, 64); err == nil && ownerID > 0 {
-			return BaseData{OwnerID: ownerID}
-		}
+	if userID := authhandlers.UserID(r); userID != nil && *userID > 0 {
+		return BaseData{OwnerID: *userID}
 	}
 	return BaseData{}
 }

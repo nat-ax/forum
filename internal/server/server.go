@@ -9,19 +9,29 @@ import (
 	"log"
 	"net/http"
 	"time"
+
+	authPackage "github.com/markusnieminen1/goauth"
 )
 
 func Run(cfg *config.Config, db *sql.DB) error {
 	repo := repository.NewRepository(db)
-	svc := service.NewService(repo)
-	handlers, err := handler.NewHandler(svc)
+
+	authApp, err := authPackage.NewAuthApp(authPackage.Config{DB: db})
+
+	if err != nil {
+		return err
+	}
+
+	svc := service.NewService(repo, authApp.AccountService)
+
+	handlers, err := handler.NewHandler(svc, authApp)
 	if err != nil {
 		return err
 	}
 
 	server := &http.Server{
 		Addr:              ":" + cfg.Port,
-		Handler:           Router(handlers),
+		Handler:           Router(handlers, authApp),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      10 * time.Second,

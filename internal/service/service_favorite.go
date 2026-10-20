@@ -19,7 +19,7 @@ func NewFavoriteService(repo *repository.FavoriteRepository, users *repository.U
 	return &FavoriteService{repo: repo, users: users, posts: posts}
 }
 
-// requireUser follows the project's temporary session convention and checks user existence.
+// requireUser checks that the authenticated user still exists.
 func (s *FavoriteService) requireUser(ctx context.Context, userID int64) error {
 	if userID <= 0 {
 		return ErrUnauthorized

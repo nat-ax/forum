@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"forum/internal/database"
 	"forum/internal/handler"
 	"forum/internal/repository"
@@ -8,8 +9,13 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
+
+	authPackage "github.com/markusnieminen1/goauth"
+	authmodels "github.com/markusnieminen1/goauth/domain/sharedmodels"
+	authConfig "github.com/markusnieminen1/goauth/setup"
 )
 
 func TestPostsValidatesCategoryBeforeDatabaseAccess(t *testing.T) {
@@ -18,16 +24,30 @@ func TestPostsValidatesCategoryBeforeDatabaseAccess(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+
+	authConfig.ProtectedRouteRequestPerInterval = 10_000
+	previousKeyFile := authConfig.JWT_KeyFile
+	authConfig.JWT_KeyFile = filepath.Join(t.TempDir(), "jwt_ed25519.pem")
+	t.Cleanup(func() { authConfig.JWT_KeyFile = previousKeyFile })
+	authApp, err := authPackage.NewAuthApp(authPackage.Config{DB: db})
+
+	if err != nil {
+		t.Fatal(err)
+	}
+
 	// A closed database makes any query fail, so invalid input must be rejected first.
 	if err := db.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	h, err := handler.NewHandler(service.NewService(repository.NewRepository(db)))
+	svc := service.NewService(repository.NewRepository(db), authApp.AccountService)
+
+	h, err := handler.NewHandler(svc, authApp)
+
 	if err != nil {
 		t.Fatal(err)
 	}
-	router := Router(h)
+	router := Router(h, authApp)
 
 	for _, category := range []string{"", "invalid", "0", "-1", "9223372036854775808"} {
 		t.Run("category="+category, func(t *testing.T) {
@@ -58,11 +78,33 @@ func TestHomeAndPostsNavigation(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	h, err := handler.NewHandler(service.NewService(repository.NewRepository(db)))
+	authConfig.ProtectedRouteRequestPerInterval = 10_000
+	previousKeyFile := authConfig.JWT_KeyFile
+	authConfig.JWT_KeyFile = filepath.Join(t.TempDir(), "jwt_ed25519.pem")
+	t.Cleanup(func() { authConfig.JWT_KeyFile = previousKeyFile })
+	authApp, err := authPackage.NewAuthApp(authPackage.Config{DB: db})
 	if err != nil {
 		t.Fatal(err)
 	}
-	router := Router(h)
+	session, err := authApp.AccountService.Register(context.Background(), authmodels.RegisterInput{
+		Email: "reader@example.com", Username: "reader", Password: "Reader123!",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	profileLink := `href="/user/` + strconv.FormatInt(*session.UserID, 10) + `"`
+	addSession := func(request *http.Request) {
+		request.AddCookie(session.AccessToken)
+		request.AddCookie(session.RefreshToken)
+	}
+	svc := service.NewService(repository.NewRepository(db), authApp.AccountService)
+
+	h, err := handler.NewHandler(svc, authApp)
+
+	if err != nil {
+		t.Fatal(err)
+	}
+	router := Router(h, authApp)
 
 	cases := []struct {
 		path     string
@@ -114,10 +156,10 @@ func TestHomeAndPostsNavigation(t *testing.T) {
 	t.Run("profile navigation on post pages", func(t *testing.T) {
 		for _, path := range []string{"/posts", "/posts?id=1", "/posts/new"} {
 			request := httptest.NewRequest(http.MethodGet, path, nil)
-			request.AddCookie(&http.Cookie{Name: "session_token", Value: "123"})
+			addSession(request)
 			response := httptest.NewRecorder()
 			router.ServeHTTP(response, request)
-			if response.Code != http.StatusOK || !strings.Contains(response.Body.String(), `href="/user/123"`) {
+			if response.Code != http.StatusOK || !strings.Contains(response.Body.String(), profileLink) {
 				t.Errorf("GET %s should preserve profile navigation: status %d", path, response.Code)
 			}
 		}
@@ -133,14 +175,14 @@ func TestHomeAndPostsNavigation(t *testing.T) {
 		} {
 			request := httptest.NewRequest(http.MethodPost, "/posts/new", strings.NewReader(tc.body))
 			request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-			request.AddCookie(&http.Cookie{Name: "session_token", Value: "123"})
+			addSession(request)
 			response := httptest.NewRecorder()
 			router.ServeHTTP(response, request)
 			if response.Code != tc.status {
 				t.Fatalf("POST /posts/new status = %d, want %d", response.Code, tc.status)
 			}
 			if tc.status == http.StatusBadRequest {
-				if !strings.Contains(response.Body.String(), `href="/user/123"`) || !strings.Contains(response.Body.String(), "Keep my draft") {
+				if !strings.Contains(response.Body.String(), profileLink) || !strings.Contains(response.Body.String(), "Keep my draft") {
 					t.Error("invalid submission should preserve the draft and profile navigation")
 				}
 				continue
@@ -150,10 +192,10 @@ func TestHomeAndPostsNavigation(t *testing.T) {
 				t.Fatalf("unexpected redirect: %q", location)
 			}
 			detailRequest := httptest.NewRequest(http.MethodGet, location, nil)
-			detailRequest.AddCookie(&http.Cookie{Name: "session_token", Value: "123"})
+			addSession(detailRequest)
 			detail := httptest.NewRecorder()
 			router.ServeHTTP(detail, detailRequest)
-			if detail.Code != http.StatusOK || !strings.Contains(detail.Body.String(), "Created after merging main") || !strings.Contains(detail.Body.String(), `href="/user/123"`) {
+			if detail.Code != http.StatusOK || !strings.Contains(detail.Body.String(), "Created after merging main") || !strings.Contains(detail.Body.String(), profileLink) {
 				t.Error("new post detail should render the saved content and profile navigation")
 			}
 		}
