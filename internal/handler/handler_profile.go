@@ -10,7 +10,8 @@ import (
 
 type ProfileView struct {
 	BaseData
-	Data      model.UserProfile
+	User      model.UserProfile
+	Posts     []model.Post
 	Favorites []model.Post
 }
 
@@ -34,6 +35,12 @@ func (h *Handler) HandleProfilePage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	posts, err := h.service.Post.GetByUserID(r.Context(), id)
+	if err != nil {
+		h.RenderError(w, http.StatusInternalServerError, "Please try again later")
+		return
+	}
+
 	baseData := h.baseData(r)
 
 	templateName := "profile"
@@ -50,9 +57,11 @@ func (h *Handler) HandleProfilePage(w http.ResponseWriter, r *http.Request) {
 	h.Render(w, http.StatusOK, templateName, &ProfileView{
 		BaseData:  baseData,
 		Favorites: favorites,
-		Data: model.UserProfile{
+		User: model.UserProfile{
 			Email:     data.Email,
 			Username:  data.Username,
 			CreatedAt: data.CreatedAt.Format("2 January 2006"),
-		}})
+		},
+		Posts: posts,
+	})
 }

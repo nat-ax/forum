@@ -40,6 +40,9 @@ func (s *PostService) Search(ctx context.Context, searchQuery string) ([]model.P
 }
 
 func (s *PostService) Create(ctx context.Context, req model.PostReq) (model.Post, error) {
+	if req.UserID <= 0 {
+		return model.Post{}, fmt.Errorf("%w: user not authenticated", ErrUnauthorized)
+	}
 
 	title := strings.TrimSpace(req.Title)
 
@@ -124,6 +127,19 @@ func (s *PostService) GetByCategory(ctx context.Context, categoryID int64, sort 
 	if err != nil {
 		return nil, fmt.Errorf("%w: get posts by category: %w", ErrInternal, err)
 	}
+	return posts, nil
+}
+
+func (s *PostService) GetByUserID(ctx context.Context, userID int64) ([]model.Post, error) {
+	if userID <= 0 {
+		return nil, fmt.Errorf("%w: invalid user id %d", ErrInvalidInput, userID)
+	}
+
+	posts, err := s.repo.GetPostsByUserID(ctx, userID)
+	if err != nil {
+		return nil, fmt.Errorf("%w: get posts by user id: %w", ErrInternal, err)
+	}
+
 	return posts, nil
 }
 
