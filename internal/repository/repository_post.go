@@ -10,7 +10,6 @@ import (
 	"forum/internal/model"
 )
 
-
 type PostRepository struct {
 	db *sql.DB
 }
