@@ -24,7 +24,6 @@ type PostView struct {
 	BaseData
 	Post         model.Post
 	Comments     []*model.Comment
-	Post         model.Post
 	PostVotes    model.VoteSummary
 	CommentVotes map[int64]model.VoteSummary
 }
