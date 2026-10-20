@@ -63,6 +63,7 @@ func (r *CommentRepository) GetByPostID(ctx context.Context, postID int64) ([]mo
 	SELECT id, post_id, parent_id, content, created_at
 	FROM comments
 	WHERE post_id = ? 
+	ORDER BY created_at ASC, id ASC
 	`, postID)
 
 	if err != nil {
