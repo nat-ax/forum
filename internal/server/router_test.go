@@ -10,6 +10,9 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	authPackage "github.com/markusnieminen1/goauth"
+	authConfig "github.com/markusnieminen1/goauth/setup"
 )
 
 func TestPostsValidatesCategoryBeforeDatabaseAccess(t *testing.T) {
@@ -18,16 +21,27 @@ func TestPostsValidatesCategoryBeforeDatabaseAccess(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+
+	authConfig.ProtectedRouteRequestPerInterval = 10_000
+	authApp, err := authPackage.NewAuthApp(authPackage.Config{DB: db})
+
+	if err != nil {
+		t.Fatal(err)
+	}
+
 	// A closed database makes any query fail, so invalid input must be rejected first.
 	if err := db.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	h, err := handler.NewHandler(service.NewService(repository.NewRepository(db)))
+	svc := service.NewService(repository.NewRepository(db), authApp.AccountService)
+
+	h, err := handler.NewHandler(svc, authApp)
+
 	if err != nil {
 		t.Fatal(err)
 	}
-	router := Router(h)
+	router := Router(h, authApp)
 
 	for _, category := range []string{"", "invalid", "0", "-1", "9223372036854775808"} {
 		t.Run("category="+category, func(t *testing.T) {
@@ -58,11 +72,20 @@ func TestHomeAndPostsNavigation(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	h, err := handler.NewHandler(service.NewService(repository.NewRepository(db)))
+	authApp, err := authPackage.NewAuthApp(authPackage.Config{DB: db})
+
 	if err != nil {
 		t.Fatal(err)
 	}
-	router := Router(h)
+	authConfig.ProtectedRouteRequestPerInterval = 10_000
+	svc := service.NewService(repository.NewRepository(db), authApp.AccountService)
+
+	h, err := handler.NewHandler(svc, authApp)
+
+	if err != nil {
+		t.Fatal(err)
+	}
+	router := Router(h, authApp)
 
 	cases := []struct {
 		path     string

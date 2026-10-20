@@ -3,33 +3,38 @@ package server
 import (
 	"forum/internal/handler"
 	"net/http"
+
+	authPackage "github.com/markusnieminen1/goauth"
 )
 
-func Router(h *handler.Handler) http.Handler {
+func Router(h *handler.Handler, authApp *authPackage.App) http.Handler {
+
 	mux := http.NewServeMux()
 
+	crossOrigin := http.NewCrossOriginProtection()
 	fs := http.FileServer(http.Dir("./ui/static/"))
 
 	mux.Handle("/static/", http.StripPrefix("/static/", fs))
 
-	mux.HandleFunc("GET /{$}", h.HandleHome)
-	mux.HandleFunc("GET /posts", h.HandlePosts)
-	mux.HandleFunc("GET /search", h.HandleSearch)
-	mux.HandleFunc("GET /posts/new", h.HandleCreatePostPage)
-	mux.HandleFunc("POST /posts/new", h.HandleCreatePostSubmit)
-	crossOrigin := http.NewCrossOriginProtection()
+	mux.Handle("GET /{$}", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleHome)))
+
+	mux.Handle("GET /posts", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandlePosts)))
+	mux.Handle("GET /search", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleSearch)))
+	mux.Handle("GET /posts/new", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleCreatePostPage)))
+	mux.Handle("POST /posts/new", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleCreatePostSubmit)))
+
 	mux.Handle("POST /posts/{id}/vote", crossOrigin.Handler(http.HandlerFunc(h.HandlePostVote)))
 	mux.Handle("POST /comments/{id}/vote", crossOrigin.Handler(http.HandlerFunc(h.HandleCommentVote)))
 
-	mux.HandleFunc("GET /register", h.HandleRegisterPage)
-	mux.HandleFunc("POST /register", h.HandleRegisterSubmit)
+	mux.Handle("GET /register", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleRegisterPage)))
+	mux.Handle("POST /register", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleRegisterSubmit)))
 
-	mux.HandleFunc("GET /login", h.HandleLoginPage)
-	mux.HandleFunc("POST /login", h.HandleLoginSubmit)
+	mux.Handle("GET /login", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleLoginPage)))
+	mux.Handle("POST /login", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleLoginSubmit)))
 
-	mux.HandleFunc("POST /logout", h.HandleLogout)
+	mux.Handle("POST /logout", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleLogout)))
 
-	mux.HandleFunc("GET /user/{id}", h.HandleProfilePage)
+	mux.Handle("GET /user/{id}", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleProfilePage)))
 
 	return mux
 }

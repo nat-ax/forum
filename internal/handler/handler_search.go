@@ -8,6 +8,8 @@ import (
 
 	"forum/internal/model"
 	"forum/internal/service"
+
+	authhandlers "github.com/markusnieminen1/goauth/handlers"
 )
 
 type SearchView struct {
@@ -22,9 +24,11 @@ type SearchView struct {
 func (h *Handler) HandleSearch(w http.ResponseWriter, r *http.Request) {
 	query := r.URL.Query()
 	data := &SearchView{
-		BaseData: postBaseData(r),
 		Query:    strings.TrimSpace(query.Get("q")),
 		Searched: query.Has("q"),
+	}
+	if userID := authhandlers.UserID(r); userID != nil && *userID > 0 {
+		data.OwnerID = *userID
 	}
 	if !data.Searched {
 		h.Render(w, http.StatusOK, "search", data)
