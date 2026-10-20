@@ -16,7 +16,7 @@ func (h *Handler) HandleFavorite(w http.ResponseWriter, r *http.Request) {
 		h.RenderError(w, http.StatusBadRequest, "Invalid post")
 		return
 	}
-	if err := h.service.Favorite.Toggle(r.Context(), postBaseData(r).OwnerID, postID); err != nil {
+	if err := h.service.Favorite.Toggle(r.Context(), h.requestOwnerID(r), postID); err != nil {
 		h.renderFavoriteError(w, err)
 		return
 	}

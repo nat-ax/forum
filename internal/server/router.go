@@ -19,6 +19,7 @@ func Router(h *handler.Handler, authApp *authPackage.App) http.Handler {
 	mux.Handle("GET /{$}", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleHome)))
 
 	mux.Handle("GET /posts", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandlePosts)))
+	mux.Handle("GET /search", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleSearch)))
 	mux.Handle("GET /posts/new", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleCreatePostPage)))
 	mux.Handle("POST /posts/new", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleCreatePostSubmit)))
 

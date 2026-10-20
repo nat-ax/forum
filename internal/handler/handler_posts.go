@@ -7,8 +7,6 @@ import (
 	"log"
 	"net/http"
 	"strconv"
-
-	authhandlers "github.com/markusnieminen1/goauth/handlers"
 )
 
 type PostsView struct {
@@ -32,7 +30,7 @@ type PostView struct {
 
 // HandlePosts renders a post detail when an ID is provided, or the posts list.
 func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
-	baseData := postBaseData(r)
+	baseData := h.baseData(r)
 
 	query := r.URL.Query()
 	var postID int64
@@ -154,14 +152,6 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 	}
 
 	h.Render(w, http.StatusOK, "posts", data)
-}
-
-// postBaseData reads the user ID validated by the authentication middleware.
-func postBaseData(r *http.Request) BaseData {
-	if userID := authhandlers.UserID(r); userID != nil && *userID > 0 {
-		return BaseData{OwnerID: *userID}
-	}
-	return BaseData{}
 }
 
 func (h *Handler) renderPostsError(w http.ResponseWriter, err error) {

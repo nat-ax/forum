@@ -4,8 +4,6 @@ import (
 	"forum/internal/model"
 	"log"
 	"net/http"
-
-	authhandlers "github.com/markusnieminen1/goauth/handlers"
 )
 
 type HomeView struct {
@@ -14,10 +12,6 @@ type HomeView struct {
 }
 
 func (h *Handler) HandleHome(w http.ResponseWriter, r *http.Request) {
-
-	var userID *int64
-	userID = authhandlers.UserID(r)
-
 	categories, err := h.service.Category.GetAll(r.Context())
 	if err != nil {
 		log.Printf("Error: failed to get home page data: %v", err)
@@ -26,12 +20,8 @@ func (h *Handler) HandleHome(w http.ResponseWriter, r *http.Request) {
 	}
 
 	data := &HomeView{
-		BaseData:   BaseData{},
-		Categories: categories}
-
-	if userID != nil {
-		// Logged in
-		data.BaseData.OwnerID = *userID
+		BaseData:   h.baseData(r),
+		Categories: categories,
 	}
 
 	h.Render(w, http.StatusOK, "home", data)

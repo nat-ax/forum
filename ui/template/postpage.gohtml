@@ -3,6 +3,13 @@
         <article class="post-detail">
             <header class="post-heading">
                 <h2 id="post-title">{{.Post.Title}}</h2>
+                <div class="post-detail-meta" aria-label="Post categories">
+                    {{range .Post.Categories}}
+                        <a class="post-category-tag" href="/posts?category={{.ID}}">{{.Name}}</a>
+                    {{else}}
+                        <span class="post-category-tag">Uncategorized</span>
+                    {{end}}
+                </div>
                 <a class="back-link" href="/posts">← All posts</a>
             </header>
 

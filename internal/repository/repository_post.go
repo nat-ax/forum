@@ -152,6 +152,30 @@ func (r *PostRepository) GetPostByID(ctx context.Context, id int64) (model.Post,
 		return model.Post{}, fmt.Errorf("%w: get post by id %d: %w", ErrDatabase, id, err)
 	}
 
+	rows, err := tx.QueryContext(ctx, `
+		SELECT c.id, c.name
+		FROM categories c
+		JOIN post_categories pc ON pc.category_id = c.id
+		WHERE pc.post_id = ?
+		ORDER BY c.name, c.id`, id)
+	if err != nil {
+		return model.Post{}, fmt.Errorf("%w: get post categories: %w", ErrDatabase, err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var category model.Category
+		if err := rows.Scan(&category.ID, &category.Name); err != nil {
+			return model.Post{}, fmt.Errorf("%w: read post category: %w", ErrDatabase, err)
+		}
+		post.Categories = append(post.Categories, category)
+	}
+	if err := rows.Err(); err != nil {
+		return model.Post{}, fmt.Errorf("%w: get post categories: %w", ErrDatabase, err)
+	}
+	if err := rows.Close(); err != nil {
+		return model.Post{}, fmt.Errorf("%w: close post categories: %w", ErrDatabase, err)
+	}
+
 	if err := tx.Commit(); err != nil {
 		return model.Post{}, fmt.Errorf("%w: get post by id %d: %w", ErrDatabase, id, err)
 	}

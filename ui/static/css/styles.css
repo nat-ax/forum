@@ -813,6 +813,95 @@ button {
     background: #182019a6;
 }
 
+.search-button:hover {
+    color: var(--clay);
+}
+
+.search-page {
+    padding-top: 28px;
+}
+
+.search-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.search-heading p {
+    margin: 0;
+    color: #65665e;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.search-all-posts {
+    font: 700 18px var(--nav);
+    text-underline-offset: 4px;
+}
+
+.search-form {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 28px 0 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #18201926;
+}
+
+.search-field {
+    display: flex;
+    flex: 1 1 220px;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.search-field label {
+    font: 800 15px var(--nav);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.search-field input {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 12px 16px;
+    border: 1px solid #8e6b5e50;
+    border-radius: 8px;
+    background: #fffdf9bd;
+    color: var(--ink);
+    font: 16px Arial, sans-serif;
+}
+
+.search-field input::placeholder {
+    color: #757575;
+}
+
+.search-form .filter-apply {
+    min-height: 48px;
+    cursor: pointer;
+}
+
+.search-form .filter-apply:hover {
+    background: var(--clay);
+}
+
+.search-error {
+    color: #873c32;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.search-results-title {
+    margin: 0 0 20px;
+    font: 700 20px/1.4 var(--nav);
+    overflow-wrap: anywhere;
+}
+
 .create-post-page {
     padding-top: 48px;
 }
@@ -1099,6 +1188,31 @@ button {
     content: "•";
     margin-right: 14px;
     display: inline-block;
+}
+
+.post-detail-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    min-width: 0;
+}
+
+.post-category-tag {
+    padding: 4px 10px;
+    border: 1px solid #8e6b5e40;
+    border-radius: 16px;
+    background: #f8f6f2b3;
+    color: var(--clay);
+    font: 700 15px/1.4 var(--nav);
+    letter-spacing: 1px;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+a.post-category-tag:hover {
+    border-color: var(--clay);
+    background: var(--paper);
 }
 
 .back-link {

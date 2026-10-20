@@ -6,8 +6,6 @@ import (
 	"forum/internal/service"
 	"net/http"
 	"strconv"
-
-	authhandlers "github.com/markusnieminen1/goauth/handlers"
 )
 
 type ProfileView struct {
@@ -36,13 +34,7 @@ func (h *Handler) HandleProfilePage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var baseData BaseData
-
-	if userID := authhandlers.UserID(r); userID != nil {
-		// Logged in
-		baseData.OwnerID = *userID
-
-	}
+	baseData := h.baseData(r)
 
 	templateName := "profile"
 	var favorites []model.Post
