@@ -20,6 +20,25 @@ func NewPostService(repo *repository.PostRepository) *PostService {
 	}
 }
 
+func (s *PostService) Search(ctx context.Context, searchQuery string) ([]model.Post, error) {
+
+	searchQuery = strings.TrimSpace(searchQuery)
+	if searchQuery == "" {
+		return nil, fmt.Errorf("%w: search query cannot be empty", ErrInvalidInput)
+	}
+
+	if len(searchQuery) > 200 {
+		return nil, fmt.Errorf("%w: search query exceeds 200 characters", ErrInvalidInput)
+	}
+
+	posts, err := s.repo.Search(ctx, searchQuery)
+	if err != nil {
+		return nil, fmt.Errorf("%w: error searching posts: %w", ErrInternal, err)
+	}
+
+	return posts, nil
+}
+
 func (s *PostService) Create(ctx context.Context, req model.PostReq) (model.Post, error) {
 
 	title := strings.TrimSpace(req.Title)
@@ -87,9 +106,13 @@ func (s *PostService) GetByID(ctx context.Context, id int64) (model.Post, error)
 	return post, nil
 }
 
-func (s *PostService) GetAll(ctx context.Context) ([]model.Post, error) {
+func (s *PostService) GetAll(ctx context.Context, sort string) ([]model.Post, error) {
+	order := "DESC"
+	if sort == "date-asc" {
+		order = "ASC"
+	}
 
-	posts, err := s.repo.GetAllPosts(ctx)
+	posts, err := s.repo.GetAllPosts(ctx, order)
 	if err != nil {
 		return nil, fmt.Errorf("%w: get all posts: %w", ErrInternal, err)
 	}
@@ -98,11 +121,15 @@ func (s *PostService) GetAll(ctx context.Context) ([]model.Post, error) {
 }
 
 // GetByCategory returns posts associated with a valid category ID.
-func (s *PostService) GetByCategory(ctx context.Context, categoryID int64) ([]model.Post, error) {
+func (s *PostService) GetByCategory(ctx context.Context, categoryID int64, sort string) ([]model.Post, error) {
 	if categoryID <= 0 {
 		return nil, ErrInvalidCategory
 	}
-	posts, err := s.repo.GetPostsByCategory(ctx, categoryID)
+	order := "DESC"
+	if sort == "date-asc" {
+		order = "ASC"
+	}
+	posts, err := s.repo.GetPostsByCategory(ctx, categoryID, order)
 	if err != nil {
 		return nil, fmt.Errorf("%w: get posts by category: %w", ErrInternal, err)
 	}

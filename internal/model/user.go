@@ -12,10 +12,12 @@ type User struct {
 type CreateUser struct {
 	Email    string
 	Username string
+	Password string
 }
 
 type LoginUser struct {
-	Email string
+	Email         string
+	PlainPassword string
 }
 
 type UserProfile struct {

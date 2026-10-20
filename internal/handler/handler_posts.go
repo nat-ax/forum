@@ -7,24 +7,34 @@ import (
 	"log"
 	"net/http"
 	"strconv"
+
+	authhandlers "github.com/markusnieminen1/goauth/handlers"
 )
 
 type PostsView struct {
 	BaseData
 	Categories       []model.Category
 	SelectedCategory *model.Category
+	SelectedSort     string
 	Posts            []model.Post
+	PostVotes        map[int64]model.VoteSummary
 }
 
 type PostView struct {
 	BaseData
-	Post     model.Post
-	Comments []*model.Comment
+	Post         model.Post
+	Comments     []*model.Comment
+	Post         model.Post
+	PostVotes    model.VoteSummary
+	CommentVotes map[int64]model.VoteSummary
 }
 
 // HandlePosts renders a post detail when an ID is provided, or the posts list.
 func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 	baseData := postBaseData(r)
+
+	var userID *int64
+	userID = authhandlers.UserID(r)
 
 	query := r.URL.Query()
 	var postID int64
@@ -57,10 +67,22 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 			h.renderPostsError(w, err)
 			return
 		}
+		postVotes, err := h.service.Vote.PostSummaries(r.Context(), baseData.OwnerID, postID)
+		if err != nil {
+			h.renderPostsError(w, err)
+			return
+		}
+		commentVotes, err := h.service.Vote.CommentSummaries(r.Context(), baseData.OwnerID, postID)
+		if err != nil {
+			h.renderPostsError(w, err)
+			return
+		}
 		h.Render(w, http.StatusOK, "postpage", &PostView{
-			BaseData: baseData,
-			Post:     post,
-			Comments: comments,
+			BaseData:     baseData,
+			Post:         post,
+			Comments:     comments,
+			PostVotes:    postVotes[postID],
+			CommentVotes: commentVotes,
 		})
 		return
 	}
@@ -79,12 +101,21 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 		h.renderPostsError(w, err)
 		return
 	}
+	sort := query.Get("sort")
+	if sort != "date-asc" {
+		sort = "date-desc"
+	}
 	var posts []model.Post
 	if selectedCategory != nil {
-		posts, err = h.service.Post.GetByCategory(r.Context(), categoryID)
+		posts, err = h.service.Post.GetByCategory(r.Context(), categoryID, sort)
 	} else {
-		posts, err = h.service.Post.GetAll(r.Context())
+		posts, err = h.service.Post.GetAll(r.Context(), sort)
 	}
+	if err != nil {
+		h.renderPostsError(w, err)
+		return
+	}
+	postVotes, err := h.service.Vote.PostSummaries(r.Context(), baseData.OwnerID, 0)
 	if err != nil {
 		h.renderPostsError(w, err)
 		return
@@ -93,8 +124,16 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 		BaseData:         baseData,
 		Categories:       categories,
 		SelectedCategory: selectedCategory,
+		SelectedSort:     sort,
 		Posts:            posts,
+		PostVotes:        postVotes,
 	}
+
+	if userID != nil {
+		// Logged in
+		data.BaseData.OwnerID = *userID
+	}
+
 	h.Render(w, http.StatusOK, "posts", data)
 }
 

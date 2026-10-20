@@ -9,6 +9,7 @@ type Repository struct {
 	Post     *PostRepository
 	Category *CategoryRepository
 	Comment  *CommentRepository
+	Vote     *VoteRepository
 }
 
 func NewRepository(db *sql.DB) *Repository {
@@ -17,5 +18,6 @@ func NewRepository(db *sql.DB) *Repository {
 		Post:     NewPostRepository(db),
 		Category: NewCategoryRepository(db),
 		Comment:  NewCommentRepository(db),
+		Vote:     NewVoteRepository(db),
 	}
 }
