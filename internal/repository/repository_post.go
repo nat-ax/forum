@@ -242,13 +242,18 @@ func (r *PostRepository) GetLikedPosts(ctx context.Context, userID, categoryID i
 		`+postOrderByQueryClause(sortBy), userID, categoryID, categoryID)
 }
 
-func (r *PostRepository) GetPostsByUserID(ctx context.Context, userID int64) ([]model.Post, error) {
+// GetPostsByUserID returns the user's posts, optionally restricted to a category and sorted.
+func (r *PostRepository) GetPostsByUserID(ctx context.Context, userID, categoryID int64, sortBy string) ([]model.Post, error) {
 	return r.getPosts(ctx, `
 		SELECT p.id, COALESCE(p.user_id, 0), COALESCE(u.username, ''), p.title, p.content, p.created_at
 		FROM posts p
 		LEFT JOIN users u ON u.id = p.user_id
 		WHERE p.user_id = ?
-		ORDER BY p.created_at DESC, p.id DESC`, userID)
+			AND (? = 0 OR EXISTS (
+				SELECT 1 FROM post_categories pc
+				WHERE pc.post_id = p.id AND pc.category_id = ?
+			))
+		`+postOrderByQueryClause(sortBy), userID, categoryID, categoryID)
 }
 
 func (r *PostRepository) getPosts(ctx context.Context, query string, args ...any) ([]model.Post, error) {
