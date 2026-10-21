@@ -6,13 +6,13 @@ import (
 	"forum/internal/service"
 	"net/http"
 	"strconv"
-
-	authhandlers "github.com/markusnieminen1/goauth/handlers"
 )
 
 type ProfileView struct {
 	BaseData
-	Data model.UserProfile
+	User      model.UserProfile
+	Posts     []model.Post
+	Favorites []model.Post
 }
 
 // HandleProfilePage renders user's profile page.
@@ -35,24 +35,33 @@ func (h *Handler) HandleProfilePage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var baseData BaseData
-
-	if userID := authhandlers.UserID(r); userID != nil {
-		// Logged in
-		baseData.OwnerID = *userID
-
+	posts, err := h.service.Post.GetByUserID(r.Context(), id)
+	if err != nil {
+		h.RenderError(w, http.StatusInternalServerError, "Please try again later")
+		return
 	}
 
+	baseData := h.baseData(r)
+
 	templateName := "profile"
+	var favorites []model.Post
 	if id == baseData.OwnerID && baseData.OwnerID > 0 {
 		templateName = "owner"
+		favorites, err = h.service.Favorite.GetPosts(r.Context(), id, 0, "date-desc")
+		if err != nil {
+			h.renderFavoriteError(w, err)
+			return
+		}
 	}
 
 	h.Render(w, http.StatusOK, templateName, &ProfileView{
-		BaseData: baseData,
-		Data: model.UserProfile{
+		BaseData:  baseData,
+		Favorites: favorites,
+		User: model.UserProfile{
 			Email:     data.Email,
 			Username:  data.Username,
 			CreatedAt: data.CreatedAt.Format("2 January 2006"),
-		}})
+		},
+		Posts: posts,
+	})
 }

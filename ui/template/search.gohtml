@@ -1,0 +1,46 @@
+{{define "content"}}
+    <section class="posts-page search-page" aria-labelledby="search-title">
+        <header class="search-heading">
+            <div>
+                <h2 id="search-title" class="selected-category">Search posts</h2>
+                <p>Find a discussion by its title.</p>
+            </div>
+            <a class="search-all-posts" href="/posts">← All posts</a>
+        </header>
+
+        <form class="search-form" action="/search" method="GET" role="search" aria-label="Search posts">
+            <div class="search-field">
+                <label for="search-query">Keyword</label>
+                <input id="search-query" type="search" name="q" value="{{.Query}}" placeholder="Search post titles…" maxlength="200" required
+                    {{if .Error}}aria-invalid="true" aria-describedby="search-error"{{end}}>
+            </div>
+            <button class="filter-apply" type="submit">Search</button>
+        </form>
+
+        {{if .Error}}
+            <p id="search-error" class="search-error" role="alert">{{.Error}}</p>
+        {{else if .Searched}}
+            <section class="posts-section" aria-labelledby="search-results-title">
+                <h3 id="search-results-title" class="search-results-title">
+                    {{len .Posts}} {{if eq (len .Posts) 1}}result{{else}}results{{end}} for “{{.Query}}”
+                </h3>
+                <ul class="post-title-list">
+                    {{range .Posts}}
+                        <li class="post-row">
+                            <div class="post-title-heading">
+                                <a class="post-title-link" href="/posts?id={{.ID}}">{{.Title}}</a>
+                            </div>
+                            <div class="post-meta">
+                                <span class="post-date">
+                                    created at <time datetime="{{.CreatedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{.CreatedAt.Format "Jan 2, 2006 15:04"}}</time>
+                                </span>
+                            </div>
+                        </li>
+                    {{else}}
+                        <li class="empty-state">No posts found. Try another keyword.</li>
+                    {{end}}
+                </ul>
+            </section>
+        {{end}}
+    </section>
+{{end}}

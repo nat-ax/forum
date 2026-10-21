@@ -40,6 +40,9 @@ func (s *PostService) Search(ctx context.Context, searchQuery string) ([]model.P
 }
 
 func (s *PostService) Create(ctx context.Context, req model.PostReq) (model.Post, error) {
+	if req.UserID <= 0 {
+		return model.Post{}, fmt.Errorf("%w: user not authenticated", ErrUnauthorized)
+	}
 
 	title := strings.TrimSpace(req.Title)
 
@@ -107,12 +110,7 @@ func (s *PostService) GetByID(ctx context.Context, id int64) (model.Post, error)
 }
 
 func (s *PostService) GetAll(ctx context.Context, sort string, pageOffset int64) ([]model.Post, error) {
-	order := "DESC"
-	if sort == "date-asc" {
-		order = "ASC"
-	}
-
-	posts, err := s.repo.GetAllPosts(ctx, order, pageOffset)
+	posts, err := s.repo.GetAllPosts(ctx, sort, pageOffset)
 	if err != nil {
 		return nil, fmt.Errorf("%w: get all posts: %w", ErrInternal, err)
 	}
@@ -125,14 +123,53 @@ func (s *PostService) GetByCategory(ctx context.Context, categoryID, pageOffset 
 	if categoryID <= 0 {
 		return nil, ErrInvalidCategory
 	}
-	order := "DESC"
-	if sort == "date-asc" {
-		order = "ASC"
-	}
-	posts, err := s.repo.GetPostsByCategory(ctx, categoryID, pageOffset, order)
+	posts, err := s.repo.GetPostsByCategory(ctx, categoryID, pageOffset, sort)
 	if err != nil {
 		return nil, fmt.Errorf("%w: get posts by category: %w", ErrInternal, err)
 	}
+	return posts, nil
+}
+
+// GetLiked returns the current user's liked posts, with optional category filtering and sorting.
+func (s *PostService) GetLiked(ctx context.Context, userID, categoryID int64, sort string) ([]model.Post, error) {
+	if userID <= 0 {
+		return nil, ErrUnauthorized
+	}
+	if categoryID < 0 {
+		return nil, ErrInvalidCategory
+	}
+	posts, err := s.repo.GetLikedPosts(ctx, userID, categoryID, sort)
+	if err != nil {
+		return nil, fmt.Errorf("%w: get liked posts: %w", ErrInternal, err)
+	}
+	return posts, nil
+}
+
+// GetCreated returns the current user's posts, with optional category filtering and sorting.
+func (s *PostService) GetCreated(ctx context.Context, userID, categoryID int64, sort string) ([]model.Post, error) {
+	if userID <= 0 {
+		return nil, ErrUnauthorized
+	}
+	if categoryID < 0 {
+		return nil, ErrInvalidCategory
+	}
+	posts, err := s.repo.GetPostsByUserID(ctx, userID, categoryID, sort)
+	if err != nil {
+		return nil, fmt.Errorf("%w: get created posts: %w", ErrInternal, err)
+	}
+	return posts, nil
+}
+
+func (s *PostService) GetByUserID(ctx context.Context, userID int64) ([]model.Post, error) {
+	if userID <= 0 {
+		return nil, fmt.Errorf("%w: invalid user id %d", ErrInvalidInput, userID)
+	}
+
+	posts, err := s.repo.GetPostsByUserID(ctx, userID, 0, "date-desc")
+	if err != nil {
+		return nil, fmt.Errorf("%w: get posts by user id: %w", ErrInternal, err)
+	}
+
 	return posts, nil
 }
 

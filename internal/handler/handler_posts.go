@@ -10,8 +10,6 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
-
-	authhandlers "github.com/markusnieminen1/goauth/handlers"
 )
 
 type PostsView struct {
@@ -19,6 +17,7 @@ type PostsView struct {
 	Categories       []model.Category
 	SelectedCategory *model.Category
 	SelectedSort     string
+	SelectedScope    string
 	Posts            []model.Post
 	PostVotes        map[int64]model.VoteSummary
 	Pagination       model.Pagination
@@ -30,14 +29,12 @@ type PostView struct {
 	Comments     []model.Comment
 	PostVotes    model.VoteSummary
 	CommentVotes map[int64]model.VoteSummary
+	IsFavorite   bool
 }
 
 // HandlePosts renders a post detail when an ID is provided, or the posts list.
 func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
-	baseData := postBaseData(r)
-
-	var userID *int64
-	userID = authhandlers.UserID(r)
+	baseData := h.baseData(r)
 
 	query := r.URL.Query()
 
@@ -72,6 +69,19 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 		categoryID = id
 	}
 
+	scope := query.Get("scope")
+	if scope == "" {
+		scope = "all"
+	}
+	if scope != "all" && scope != "favorites" && scope != "liked" && scope != "created" {
+		h.RenderError(w, http.StatusBadRequest, "Invalid posts filter")
+		return
+	}
+	if scope != "all" && postID == 0 && baseData.OwnerID == 0 {
+		h.RenderError(w, http.StatusUnauthorized, "Please sign in to use this posts filter.")
+		return
+	}
+
 	if postID > 0 {
 		post, err := h.service.Post.GetByID(r.Context(), postID)
 		if err != nil {
@@ -93,12 +103,18 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 			h.renderPostsError(w, err)
 			return
 		}
+		isFavorite, err := h.service.Favorite.Contains(r.Context(), baseData.OwnerID, postID)
+		if err != nil {
+			h.renderFavoriteError(w, err)
+			return
+		}
 		h.Render(w, http.StatusOK, "postpage", &PostView{
 			BaseData:     baseData,
 			Post:         post,
 			Comments:     comments,
 			PostVotes:    postVotes[postID],
 			CommentVotes: commentVotes,
+			IsFavorite:   isFavorite,
 		})
 		return
 	}
@@ -117,18 +133,32 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 		h.renderPostsError(w, err)
 		return
 	}
+
 	sort := query.Get("sort")
-	if sort != "date-asc" {
+	switch sort {
+	case "date-asc", "rating-desc", "rating-asc":
+	default:
 		sort = "date-desc"
 	}
+
 	var posts []model.Post
-	if selectedCategory != nil {
+	if scope == "favorites" {
+		posts, err = h.service.Favorite.GetPosts(r.Context(), baseData.OwnerID, categoryID, sort)
+	} else if scope == "liked" {
+		posts, err = h.service.Post.GetLiked(r.Context(), baseData.OwnerID, categoryID, sort)
+	} else if scope == "created" {
+		posts, err = h.service.Post.GetCreated(r.Context(), baseData.OwnerID, categoryID, sort)
+	} else if selectedCategory != nil {
 		posts, err = h.service.Post.GetByCategory(r.Context(), categoryID, pageOffset, sort)
 	} else {
 		posts, err = h.service.Post.GetAll(r.Context(), sort, pageOffset)
 	}
 	if err != nil {
-		h.renderPostsError(w, err)
+		if scope == "favorites" {
+			h.renderFavoriteError(w, err)
+		} else {
+			h.renderPostsError(w, err)
+		}
 		return
 	}
 	postVotes, err := h.service.Vote.PostSummaries(r.Context(), baseData.OwnerID, 0)
@@ -160,29 +190,13 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 		Categories:       categories,
 		SelectedCategory: selectedCategory,
 		SelectedSort:     sort,
+		SelectedScope:    scope,
 		Posts:            posts,
 		PostVotes:        postVotes,
 		Pagination:       pagination,
 	}
 
-	if userID != nil {
-		// Logged in
-		data.BaseData.OwnerID = *userID
-	}
-
 	h.Render(w, http.StatusOK, "posts", data)
-}
-
-// postBaseData uses the temporary session cookie convention shared with the other pages.
-func postBaseData(r *http.Request) BaseData {
-	var userID *int64
-	userID = authhandlers.UserID(r)
-
-	if userID != nil {
-		return BaseData{OwnerID: *userID}
-	}
-
-	return BaseData{}
 }
 
 // Copies the current query and edits page num, another parameters stay the same
