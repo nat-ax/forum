@@ -15,9 +15,13 @@
             </div>
             <div class="auth-field">
                 <label for="login-password">Password</label>
-                <input id="login-password" name="password" type="password" placeholder="•••••" aria-describedby="login-password-hint" required>
+                <div class="auth-password-field">
+                    <input id="login-password" name="password" type="password" placeholder="•••••" autocomplete="current-password" required>
+                    <button class="password-toggle" type="button" aria-controls="login-password" aria-label="Show password" aria-pressed="false" hidden>Show</button>
+                </div>
             </div>
             <button class="auth-submit" type="submit">Log in</button>
         </form>
     </section>
+    <script src="/static/js/password-toggle.js" defer></script>
 {{end}}
