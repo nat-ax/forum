@@ -1331,7 +1331,8 @@ a.post-category-tag:hover {
 }
 
 .comments-panel h3,
-.comment-composer label {
+.comment-composer label,
+.reply-composer label {
     margin: 0 0 18px;
     font: 700 17px var(--nav);
     letter-spacing: 2px;
@@ -1384,11 +1385,13 @@ a.post-category-tag:hover {
     gap: 8px;
 }
 
-.comment-composer label {
+.comment-composer label,
+.reply-composer label {
     display: block;
 }
 
-.comment-composer textarea {
+.comment-composer textarea,
+.reply-composer textarea {
     display: block;
     width: 100%;
     min-height: 90px;
@@ -1400,6 +1403,27 @@ a.post-category-tag:hover {
     background: #f8f6f280;
     color: var(--ink);
     font: 18px/1.4 "Instrument Serif", Georgia, serif;
+}
+
+.reply-composer {
+    margin-top: 18px;
+    padding: 18px;
+    border: 1px solid #8e6b5e30;
+    border-radius: 12px;
+    background: #f8f6f280;
+}
+
+.reply-composer textarea:focus-visible {
+    outline: 2px solid var(--clay);
+    outline-offset: 2px;
+}
+
+.reply-composer .composer-footer {
+    justify-content: flex-end;
+}
+
+.reply-composer .composer-footer p {
+    margin-right: auto;
 }
 
 .comment-send,

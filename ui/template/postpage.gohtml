@@ -54,9 +54,20 @@
                                         <button class="reaction-button" type="submit" name="vote" value="1" aria-pressed="{{eq $votes.UserVote 1}}"{{if not $.OwnerID}} disabled title="Sign in to vote"{{end}}>Like <span class="reaction-count">{{$votes.Likes}}</span></button>
                                         <button class="reaction-button" type="submit" name="vote" value="-1" aria-pressed="{{eq $votes.UserVote -1}}"{{if not $.OwnerID}} disabled title="Sign in to vote"{{end}}>Dislike <span class="reaction-count">{{$votes.Dislikes}}</span></button>
                                     </form>
-                                    <button class="reaction-button" type="button" disabled title="Replies are coming soon">Reply</button>
+                                    <button class="reaction-button reply-toggle" type="button" aria-controls="reply-composer-{{.ID}}" aria-expanded="false"{{if not $.OwnerID}} disabled title="Sign in to reply"{{end}}>Reply</button>
                                 </div>
                             </div>
+                            {{if $.OwnerID}}
+                                <div class="reply-composer" id="reply-composer-{{.ID}}" role="region" aria-labelledby="reply-label-{{.ID}}" hidden>
+                                    <label id="reply-label-{{.ID}}" for="reply-text-{{.ID}}">Your reply</label>
+                                    <textarea id="reply-text-{{.ID}}" rows="3" placeholder="Write your reply…" maxlength="35000" aria-describedby="reply-hint-{{.ID}}"></textarea>
+                                    <div class="composer-footer">
+                                        <p id="reply-hint-{{.ID}}">Reply sending is coming soon.</p>
+                                        <button class="reaction-button reply-cancel" type="button">Cancel</button>
+                                        <button class="comment-send" type="button" disabled title="Reply sending is coming soon">Send reply</button>
+                                    </div>
+                                </div>
+                            {{end}}
                         </li>
                     {{else}}
                         <li class="empty-state">No comments yet. Start the conversation.</li>
@@ -74,4 +85,5 @@
             </section>
         </article>
     </section>
+    <script src="/static/js/comment-replies.js" defer></script>
 {{end}}
