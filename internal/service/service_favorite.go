@@ -70,11 +70,7 @@ func (s *FavoriteService) GetPosts(ctx context.Context, userID, categoryID int64
 	if err := s.requireUser(ctx, userID); err != nil {
 		return nil, err
 	}
-	order := "DESC"
-	if sort == "date-asc" {
-		order = "ASC"
-	}
-	posts, err := s.posts.GetFavorites(ctx, userID, categoryID, order)
+	posts, err := s.posts.GetFavorites(ctx, userID, categoryID, sort)
 	if err != nil {
 		return nil, fmt.Errorf("%w: get favorite posts: %w", ErrInternal, err)
 	}
