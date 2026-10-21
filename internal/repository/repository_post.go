@@ -5,8 +5,9 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"forum/internal/model"
 	"strings"
+
+	"forum/internal/model"
 )
 
 type PostRepository struct {
@@ -381,11 +382,11 @@ func (r *PostRepository) GetPostCategories(
 	postID int64) ([]model.Category, error) {
 
 	query := `
-	SELECT c.id, c.name 
+	SELECT c.id, c.name
 	FROM categories c
 	JOIN post_categories pc ON pc.category_id = c.id
-	WHERE pc.post_id = ? 
-	ORDER BY c.name ASC, c.id ASC 
+	WHERE pc.post_id = ?
+	ORDER BY c.name ASC, c.id ASC
 	`
 
 	rows, err := q.QueryContext(ctx, query, postID)
@@ -436,9 +437,9 @@ func (r *PostRepository) GetBulkCategories(ctx context.Context, q rowQuerier, po
 	}
 
 	query := `
-	SELECT pc.post_id, c.id, c.name 
+	SELECT pc.post_id, c.id, c.name
 	FROM post_categories pc
-	JOIN categories c ON c.id = pc.category_id 
+	JOIN categories c ON c.id = pc.category_id
 	WHERE pc.post_id IN (` + strings.Join(placeholders, ", ") + `)
 	ORDER BY c.name ASC, c.id ASC
 	`
