@@ -1,6 +1,8 @@
 package server
 
 import (
+	"context"
+	"fmt"
 	"forum/internal/database"
 	"forum/internal/handler"
 	"forum/internal/repository"
@@ -12,6 +14,7 @@ import (
 	"testing"
 
 	authPackage "github.com/markusnieminen1/goauth"
+	"github.com/markusnieminen1/goauth/domain/sharedmodels"
 	authConfig "github.com/markusnieminen1/goauth/setup"
 )
 
@@ -77,6 +80,25 @@ func TestHomeAndPostsNavigation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+
+	ctx := context.Context(context.Background())
+
+	userEmail := "testaus@testi.fi"
+	UserPWD := "Testaus_!2"
+	Username := "testaus"
+
+	_, err = authApp.AccountService.Register(ctx, sharedmodels.RegisterInput{Email: userEmail, Password: UserPWD, Username: Username})
+
+	if err != nil && !strings.Contains(err.Error(), "Unique") {
+		t.Fatal(err)
+	}
+
+	fresh_cookies, err := authApp.AuthenticationService.Login(ctx, sharedmodels.LoginInput{Email: userEmail, Password: UserPWD})
+
+	if err != nil {
+		t.Fatal(err)
+	}
+
 	authConfig.ProtectedRouteRequestPerInterval = 10_000
 	svc := service.NewService(repository.NewRepository(db), authApp.AccountService)
 
@@ -86,6 +108,8 @@ func TestHomeAndPostsNavigation(t *testing.T) {
 		t.Fatal(err)
 	}
 	router := Router(h, authApp)
+
+	compare_string := fmt.Sprintf(`href="/user/%d"`, int(*fresh_cookies.UserID))
 
 	cases := []struct {
 		path     string
@@ -136,11 +160,15 @@ func TestHomeAndPostsNavigation(t *testing.T) {
 
 	t.Run("profile navigation on post pages", func(t *testing.T) {
 		for _, path := range []string{"/posts", "/posts?id=1", "/posts/new"} {
+
 			request := httptest.NewRequest(http.MethodGet, path, nil)
-			request.AddCookie(&http.Cookie{Name: "session_token", Value: "123"})
+			request.AddCookie(fresh_cookies.RefreshToken)
+			request.AddCookie(fresh_cookies.AccessToken)
+
 			response := httptest.NewRecorder()
 			router.ServeHTTP(response, request)
-			if response.Code != http.StatusOK || !strings.Contains(response.Body.String(), `href="/user/123"`) {
+
+			if response.Code != http.StatusOK || !strings.Contains(response.Body.String(), compare_string) {
 				t.Errorf("GET %s should preserve profile navigation: status %d", path, response.Code)
 			}
 		}
@@ -156,14 +184,17 @@ func TestHomeAndPostsNavigation(t *testing.T) {
 		} {
 			request := httptest.NewRequest(http.MethodPost, "/posts/new", strings.NewReader(tc.body))
 			request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-			request.AddCookie(&http.Cookie{Name: "session_token", Value: "123"})
+
+			request.AddCookie(fresh_cookies.RefreshToken)
+			request.AddCookie(fresh_cookies.AccessToken)
+
 			response := httptest.NewRecorder()
 			router.ServeHTTP(response, request)
 			if response.Code != tc.status {
 				t.Fatalf("POST /posts/new status = %d, want %d", response.Code, tc.status)
 			}
 			if tc.status == http.StatusBadRequest {
-				if !strings.Contains(response.Body.String(), `href="/user/123"`) || !strings.Contains(response.Body.String(), "Keep my draft") {
+				if !strings.Contains(response.Body.String(), compare_string) || !strings.Contains(response.Body.String(), "Keep my draft") {
 					t.Error("invalid submission should preserve the draft and profile navigation")
 				}
 				continue
@@ -173,10 +204,13 @@ func TestHomeAndPostsNavigation(t *testing.T) {
 				t.Fatalf("unexpected redirect: %q", location)
 			}
 			detailRequest := httptest.NewRequest(http.MethodGet, location, nil)
-			detailRequest.AddCookie(&http.Cookie{Name: "session_token", Value: "123"})
+
+			detailRequest.AddCookie(fresh_cookies.RefreshToken)
+			detailRequest.AddCookie(fresh_cookies.AccessToken)
+
 			detail := httptest.NewRecorder()
 			router.ServeHTTP(detail, detailRequest)
-			if detail.Code != http.StatusOK || !strings.Contains(detail.Body.String(), "Created after merging main") || !strings.Contains(detail.Body.String(), `href="/user/123"`) {
+			if detail.Code != http.StatusOK || !strings.Contains(detail.Body.String(), "Created after merging main") || !strings.Contains(detail.Body.String(), compare_string) {
 				t.Error("new post detail should render the saved content and profile navigation")
 			}
 		}
