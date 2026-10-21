@@ -19,10 +19,14 @@
             </div>
             <div class="auth-field">
                 <label for="register-password">Password</label>
-                <input id="register-password" name="password" type="password" placeholder="•••••" aria-describedby="register-password-hint" required>
+                <div class="auth-password-field">
+                    <input id="register-password" name="password" type="password" placeholder="•••••" autocomplete="new-password" aria-describedby="register-password-hint" required>
+                    <button class="password-toggle" type="button" aria-controls="register-password" aria-label="Show password" aria-pressed="false" hidden>Show</button>
+                </div>
                 <p id="register-password-hint" class="auth-field-hint">At least 8 characters, including uppercase, lowercase, a number, and a special character.</p>
             </div>
             <button class="auth-submit" type="submit">Sign up</button>
         </form>
     </section>
+    <script src="/static/js/password-toggle.js" defer></script>
 {{end}}
