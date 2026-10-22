@@ -24,6 +24,7 @@ func Router(h *handler.Handler, authApp *authPackage.App) http.Handler {
 	mux.Handle("POST /posts/new", authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleCreatePostSubmit)))
 
 	mux.Handle("POST /posts/{id}/vote", crossOrigin.Handler(authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandlePostVote))))
+	mux.Handle("POST /posts/{id}/comments", crossOrigin.Handler(authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleCreateComment))))
 	mux.Handle("POST /comments/{id}/vote", crossOrigin.Handler(authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleCommentVote))))
 	mux.Handle("POST /posts/{id}/favorite", crossOrigin.Handler(authApp.Middleware.OptionalAuthRoute(http.HandlerFunc(h.HandleFavorite))))
 

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 
 	"forum/internal/model"
 	"forum/internal/repository"
@@ -23,6 +24,18 @@ func (s *CommentService) Create(ctx context.Context, req model.CommentReq, postI
 
 	if err := validateID(postID); err != nil {
 		return model.Comment{}, fmt.Errorf("create comment with post id: %w", err)
+	}
+	if err := validateID(req.UserID); err != nil {
+		return model.Comment{}, fmt.Errorf("create comment with user id: %w", err)
+	}
+	if req.ParentID != nil {
+		if err := validateID(*req.ParentID); err != nil {
+			return model.Comment{}, fmt.Errorf("create comment with parent id: %w", err)
+		}
+	}
+	req.Content = strings.TrimSpace(req.Content)
+	if req.Content == "" || len(req.Content) > 35000 {
+		return model.Comment{}, fmt.Errorf("create comment: %w", ErrInvalidInput)
 	}
 
 	comment, err := s.repo.Create(ctx, req, postID)
@@ -109,6 +122,7 @@ func buildCommentTree(comments []model.Comment) []*model.Comment {
 		if !exist {
 			continue
 		}
+		comments[i].ReplyToUsername = parent.Author
 		parent.Replies = append(parent.Replies, &comments[i])
 	}
 
