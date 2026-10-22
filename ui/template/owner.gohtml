@@ -1,15 +1,15 @@
 {{define "content"}}
     <section class="profile-page" aria-labelledby="profile-title">
         <header class="profile-heading">
-            <h2 id="profile-title">Hello, <span>{{.Data.Username}}</span>!</h2>
+            <h2 id="profile-title">Hello, <span>{{.User.Username}}</span>!</h2>
             <dl class="profile-details">
                 <div>
                     <dt>Email:</dt>
-                    <dd>{{.Data.Email}}</dd>
+                    <dd>{{.User.Email}}</dd>
                 </div>
                 <div>
                     <dt>Created date:</dt>
-                    <dd>{{.Data.CreatedAt}}</dd>
+                    <dd>{{.User.CreatedAt}}</dd>
                 </div>
             </dl>
         </header>
@@ -17,14 +17,40 @@
         <section class="profile-collection" aria-labelledby="profile-posts-title">
             <h3 id="profile-posts-title">Your posts:</h3>
             <div class="profile-panel">
-                <p>Coming soon.</p>
+                {{if .Posts}}
+                    <ul class="post-title-list">
+                        {{range .Posts}}
+                            <li class="post-row">
+                                <div class="post-title-heading">
+                                    <a class="post-title-link" href="/posts?id={{.ID}}">{{.Title}}</a>
+                                </div>
+                                <div class="post-meta">
+                                    <span class="post-date">
+                                        created at <time datetime="{{.CreatedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{.CreatedAt.Format "Jan 2, 2006 15:04"}}</time>
+                                    </span>
+                                </div>
+                            </li>
+                        {{end}}
+                    </ul>
+                {{else}}
+                    <p>No posts yet.</p>
+                {{end}}
             </div>
         </section>
         <section class="profile-collection" aria-labelledby="profile-favorites-title">
             <h3 id="profile-favorites-title">Favorites:</h3>
             <div class="profile-panel">
-                <p>Coming soon.</p>
+                {{if .Favorites}}
+                    <ul class="profile-favorites-list">
+                        {{range .Favorites}}
+                            <li><a href="/posts?id={{.ID}}">{{.Title}}</a></li>
+                        {{end}}
+                    </ul>
+                {{else}}
+                    <p>No favorites yet. Save a post using its heart button.</p>
+                {{end}}
             </div>
+            <a class="profile-favorites-link" href="/posts?scope=favorites">View all favorites →</a>
         </section>
         <form class="profile-logout" action="/logout" method="POST">
             <button class="auth-submit" type="submit">Log out</button>

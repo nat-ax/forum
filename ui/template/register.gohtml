@@ -10,7 +10,8 @@
             {{end}}
             <div class="auth-field">
                 <label for="register-username">User name</label>
-                <input id="register-username" name="username" type="text" placeholder="Your name" value="{{.Data.Username}}" autocomplete="username" maxlength="36" required>
+                <input id="register-username" name="username" type="text" placeholder="Your name" value="{{.Data.Username}}" autocomplete="username" minlength="3" maxlength="30" aria-describedby="register-username-hint" required>
+                <p id="register-username-hint" class="auth-field-hint">3–30 characters, letters and numbers, no spaces.</p>
             </div>
             <div class="auth-field">
                 <label for="register-email">Email</label>
@@ -18,9 +19,14 @@
             </div>
             <div class="auth-field">
                 <label for="register-password">Password</label>
-                <input id="register-password" name="password" type="password" placeholder="•••••" aria-describedby="register-password-hint" required>
+                <div class="auth-password-field">
+                    <input id="register-password" name="password" type="password" placeholder="•••••" autocomplete="new-password" aria-describedby="register-password-hint" required>
+                    <button class="password-toggle" type="button" aria-controls="register-password" aria-label="Show password" aria-pressed="false" hidden>Show</button>
+                </div>
+                <p id="register-password-hint" class="auth-field-hint">At least 8 characters, including uppercase, lowercase, a number, and a special character.</p>
             </div>
             <button class="auth-submit" type="submit">Sign up</button>
         </form>
     </section>
+    <script src="/static/js/password-toggle.js" defer></script>
 {{end}}

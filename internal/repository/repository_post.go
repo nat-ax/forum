@@ -32,7 +32,7 @@ func (r *PostRepository) Search(ctx context.Context, searchQuery string) ([]mode
 	searchQuery = escapeLikeQuery(searchQuery)
 
 	query := `
-	SELECT id, title, content, created_at 
+	SELECT id, title, content, created_at
 	FROM posts
 	WHERE title LIKE ? ESCAPE '!'
 	ORDER BY created_at DESC, id DESC
@@ -83,19 +83,25 @@ func (r *PostRepository) CreatePost(ctx context.Context, req model.PostReq) (mod
 	defer tx.Rollback()
 
 	var post model.Post
+	var userID any // TODO: Update when ready for deployment. Issue #105
+	if req.UserID > 0 {
+		userID = req.UserID
+	}
 
 	row := tx.QueryRowContext(
 		ctx,
-		`INSERT INTO posts (title, content)
-	VALUES (?, ?)
-	RETURNING id, title, content, created_at
+		`INSERT INTO posts (user_id, title, content)
+	VALUES (?, ?, ?)
+	RETURNING id, COALESCE(user_id, 0), title, content, created_at
 	`,
+		userID,
 		req.Title,
 		req.Content,
 	)
 
 	err = row.Scan(
 		&post.ID,
+		&post.UserID,
 		&post.Title,
 		&post.Content,
 		&post.CreatedAt,
@@ -149,11 +155,14 @@ func (r *PostRepository) GetPostByID(ctx context.Context, id int64) (model.Post,
 	err = tx.QueryRowContext(
 		ctx,
 		`
-	SELECT id, title, content, created_at
-	FROM posts
-	WHERE id = ?
+	SELECT p.id, COALESCE(p.user_id, 0), COALESCE(u.username, ''), p.title, p.content, p.created_at
+	FROM posts p
+	LEFT JOIN users u ON u.id = p.user_id
+	WHERE p.id = ?
 	`, id).Scan(
 		&post.ID,
+		&post.UserID,
+		&post.Author,
 		&post.Title,
 		&post.Content,
 		&post.CreatedAt,
@@ -181,28 +190,67 @@ func (r *PostRepository) GetPostByID(ctx context.Context, id int64) (model.Post,
 
 }
 
-func (r *PostRepository) GetAllPosts(ctx context.Context, order string) ([]model.Post, error) {
-	direction := "DESC"
-	if strings.ToUpper(order) == "ASC" {
-		direction = "ASC"
-	}
-	return r.getPosts(ctx, fmt.Sprintf(`SELECT id, title, content, created_at FROM posts ORDER BY created_at %s, id %s`, direction, direction))
+func (r *PostRepository) GetAllPosts(ctx context.Context, sortBy string) ([]model.Post, error) {
+	return r.getPosts(ctx, `
+		SELECT p.id, COALESCE(p.user_id, 0), COALESCE(u.username, ''), p.title, p.content, p.created_at
+		FROM posts p
+		LEFT JOIN users u ON u.id = p.user_id `+postOrderByQueryClause(sortBy))
 }
 
 // GetPostsByCategory returns each post linked to the category once.
-func (r *PostRepository) GetPostsByCategory(ctx context.Context, categoryID int64, order string) ([]model.Post, error) {
-	direction := "DESC"
-	if strings.ToUpper(order) == "ASC" {
-		direction = "ASC"
-	}
-	return r.getPosts(ctx, fmt.Sprintf(`
-		SELECT p.id, p.title, p.content, p.created_at
+func (r *PostRepository) GetPostsByCategory(ctx context.Context, categoryID int64, sortBy string) ([]model.Post, error) {
+	return r.getPosts(ctx, `
+		SELECT p.id, COALESCE(p.user_id, 0), COALESCE(u.username, ''), p.title, p.content, p.created_at
 		FROM posts p
+		LEFT JOIN users u ON u.id = p.user_id
 		WHERE EXISTS (
 			SELECT 1 FROM post_categories pc
 			WHERE pc.post_id = p.id AND pc.category_id = ?
-		)
-		ORDER BY p.created_at %s, p.id %s`, direction, direction), categoryID)
+		) `+postOrderByQueryClause(sortBy), categoryID)
+}
+
+// GetFavorites returns the user's saved posts, optionally restricted to a category.
+func (r *PostRepository) GetFavorites(ctx context.Context, userID, categoryID int64, sortBy string) ([]model.Post, error) {
+	return r.getPosts(ctx, `
+		SELECT p.id, COALESCE(p.user_id, 0), COALESCE(u.username, ''), p.title, p.content, p.created_at
+		FROM posts p
+		LEFT JOIN users u ON u.id = p.user_id
+		JOIN post_favorites f ON f.post_id = p.id
+		WHERE f.user_id = ?
+			AND (? = 0 OR EXISTS (
+				SELECT 1 FROM post_categories pc
+				WHERE pc.post_id = p.id AND pc.category_id = ?
+			))
+		`+postOrderByQueryClause(sortBy), userID, categoryID, categoryID)
+}
+
+// GetLikedPosts returns posts the user currently likes, optionally restricted to a category.
+func (r *PostRepository) GetLikedPosts(ctx context.Context, userID, categoryID int64, sortBy string) ([]model.Post, error) {
+	return r.getPosts(ctx, `
+		SELECT p.id, COALESCE(p.user_id, 0), COALESCE(u.username, ''), p.title, p.content, p.created_at
+		FROM posts p
+		LEFT JOIN users u ON u.id = p.user_id
+		JOIN post_votes pv ON pv.post_id = p.id
+		WHERE pv.user_id = ? AND pv.vote = 1
+			AND (? = 0 OR EXISTS (
+				SELECT 1 FROM post_categories pc
+				WHERE pc.post_id = p.id AND pc.category_id = ?
+			))
+		`+postOrderByQueryClause(sortBy), userID, categoryID, categoryID)
+}
+
+// GetPostsByUserID returns the user's posts, optionally restricted to a category and sorted.
+func (r *PostRepository) GetPostsByUserID(ctx context.Context, userID, categoryID int64, sortBy string) ([]model.Post, error) {
+	return r.getPosts(ctx, `
+		SELECT p.id, COALESCE(p.user_id, 0), COALESCE(u.username, ''), p.title, p.content, p.created_at
+		FROM posts p
+		LEFT JOIN users u ON u.id = p.user_id
+		WHERE p.user_id = ?
+			AND (? = 0 OR EXISTS (
+				SELECT 1 FROM post_categories pc
+				WHERE pc.post_id = p.id AND pc.category_id = ?
+			))
+		`+postOrderByQueryClause(sortBy), userID, categoryID, categoryID)
 }
 
 func (r *PostRepository) getPosts(ctx context.Context, query string, args ...any) ([]model.Post, error) {
@@ -221,6 +269,8 @@ func (r *PostRepository) getPosts(ctx context.Context, query string, args ...any
 
 		err := rows.Scan(
 			&post.ID,
+			&post.UserID,
+			&post.Author,
 			&post.Title,
 			&post.Content,
 			&post.CreatedAt,
@@ -262,13 +312,14 @@ func (r *PostRepository) PatchPost(ctx context.Context, req model.PostPatchReq, 
 	title = COALESCE(?, title),
 	content = COALESCE(?, content)
 	WHERE id = ?
-	RETURNING id, title, content, created_at
+	RETURNING id, COALESCE(user_id, 0), title, content, created_at
 	`,
 		req.Title,
 		req.Content,
 		id,
 	).Scan(
 		&post.ID,
+		&post.UserID,
 		&post.Title,
 		&post.Content,
 		&post.CreatedAt,

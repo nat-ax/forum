@@ -65,7 +65,6 @@ func (h *Handler) HandleLoginSubmit(w http.ResponseWriter, r *http.Request) {
 	if authCookies.AccessToken != nil {
 		http.SetCookie(w, authCookies.AccessToken)
 	}
-
 	if authCookies.RefreshToken != nil {
 		http.SetCookie(w, authCookies.RefreshToken)
 	}

@@ -4,6 +4,8 @@ import "time"
 
 type Post struct {
 	ID         int64
+	UserID     int64
+	Author     string
 	Title      string
 	Content    string
 	CreatedAt  time.Time
@@ -11,6 +13,7 @@ type Post struct {
 }
 
 type PostReq struct {
+	UserID      int64
 	Title       string
 	Content     string
 	CategoryIDs []int64
