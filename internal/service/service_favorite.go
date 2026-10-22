@@ -63,16 +63,20 @@ func (s *FavoriteService) Contains(ctx context.Context, userID, postID int64) (b
 }
 
 // GetPosts loads only this user's favorites; categoryID zero includes all categories.
-func (s *FavoriteService) GetPosts(ctx context.Context, userID, categoryID int64, sort string) ([]model.Post, error) {
+func (s *FavoriteService) GetPosts(ctx context.Context, userID, categoryID int64, sort string, pageOffset int64) ([]model.Post, error) {
 	if categoryID < 0 {
 		return nil, ErrInvalidInput
 	}
+
 	if err := s.requireUser(ctx, userID); err != nil {
 		return nil, err
 	}
-	posts, err := s.posts.GetFavorites(ctx, userID, categoryID, sort)
+
+	posts, err := s.posts.GetFavorites(ctx, userID, categoryID, sort, pageOffset)
+
 	if err != nil {
 		return nil, fmt.Errorf("%w: get favorite posts: %w", ErrInternal, err)
 	}
+
 	return posts, nil
 }

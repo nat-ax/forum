@@ -143,16 +143,26 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 
 	var posts []model.Post
 	if scope == "favorites" {
-		posts, err = h.service.Favorite.GetPosts(r.Context(), baseData.OwnerID, categoryID, sort)
+
+		posts, err = h.service.Favorite.GetPosts(r.Context(), baseData.OwnerID, categoryID, sort, pageOffset)
+
 	} else if scope == "liked" {
-		posts, err = h.service.Post.GetLiked(r.Context(), baseData.OwnerID, categoryID, sort)
+
+		posts, err = h.service.Post.GetLiked(r.Context(), baseData.OwnerID, categoryID, sort, pageOffset)
+
 	} else if scope == "created" {
-		posts, err = h.service.Post.GetCreated(r.Context(), baseData.OwnerID, categoryID, sort)
+
+		posts, err = h.service.Post.GetCreated(r.Context(), baseData.OwnerID, categoryID, sort, pageOffset)
+
 	} else if selectedCategory != nil {
+
 		posts, err = h.service.Post.GetByCategory(r.Context(), categoryID, pageOffset, sort)
+
 	} else {
+
 		posts, err = h.service.Post.GetAll(r.Context(), sort, pageOffset)
 	}
+
 	if err != nil {
 		if scope == "favorites" {
 			h.renderFavoriteError(w, err)
@@ -161,6 +171,7 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
+
 	postVotes, err := h.service.Vote.PostSummaries(r.Context(), baseData.OwnerID, 0)
 	if err != nil {
 		h.renderPostsError(w, err)

@@ -47,7 +47,7 @@ func (h *Handler) HandleProfilePage(w http.ResponseWriter, r *http.Request) {
 	var favorites []model.Post
 	if id == baseData.OwnerID && baseData.OwnerID > 0 {
 		templateName = "owner"
-		favorites, err = h.service.Favorite.GetPosts(r.Context(), id, 0, "date-desc")
+		favorites, err = h.service.Favorite.GetPosts(r.Context(), id, 0, "date-desc", 0)
 		if err != nil {
 			h.renderFavoriteError(w, err)
 			return

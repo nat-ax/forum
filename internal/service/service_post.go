@@ -131,14 +131,14 @@ func (s *PostService) GetByCategory(ctx context.Context, categoryID, pageOffset 
 }
 
 // GetLiked returns the current user's liked posts, with optional category filtering and sorting.
-func (s *PostService) GetLiked(ctx context.Context, userID, categoryID int64, sort string) ([]model.Post, error) {
+func (s *PostService) GetLiked(ctx context.Context, userID, categoryID int64, sort string, pageOffset int64) ([]model.Post, error) {
 	if userID <= 0 {
 		return nil, ErrUnauthorized
 	}
 	if categoryID < 0 {
 		return nil, ErrInvalidCategory
 	}
-	posts, err := s.repo.GetLikedPosts(ctx, userID, categoryID, sort)
+	posts, err := s.repo.GetLikedPosts(ctx, userID, categoryID, sort, pageOffset)
 	if err != nil {
 		return nil, fmt.Errorf("%w: get liked posts: %w", ErrInternal, err)
 	}
@@ -146,14 +146,14 @@ func (s *PostService) GetLiked(ctx context.Context, userID, categoryID int64, so
 }
 
 // GetCreated returns the current user's posts, with optional category filtering and sorting.
-func (s *PostService) GetCreated(ctx context.Context, userID, categoryID int64, sort string) ([]model.Post, error) {
+func (s *PostService) GetCreated(ctx context.Context, userID, categoryID int64, sort string, pageOffset int64) ([]model.Post, error) {
 	if userID <= 0 {
 		return nil, ErrUnauthorized
 	}
 	if categoryID < 0 {
 		return nil, ErrInvalidCategory
 	}
-	posts, err := s.repo.GetPostsByUserID(ctx, userID, categoryID, sort)
+	posts, err := s.repo.GetPostsByUserID(ctx, userID, categoryID, sort, pageOffset)
 	if err != nil {
 		return nil, fmt.Errorf("%w: get created posts: %w", ErrInternal, err)
 	}
@@ -165,7 +165,8 @@ func (s *PostService) GetByUserID(ctx context.Context, userID int64) ([]model.Po
 		return nil, fmt.Errorf("%w: invalid user id %d", ErrInvalidInput, userID)
 	}
 
-	posts, err := s.repo.GetPostsByUserID(ctx, userID, 0, "date-desc")
+	// Page offset -1 changes max limit for posts to higher limit
+	posts, err := s.repo.GetPostsByUserID(ctx, userID, 0, "date-desc", -1)
 	if err != nil {
 		return nil, fmt.Errorf("%w: get posts by user id: %w", ErrInternal, err)
 	}
