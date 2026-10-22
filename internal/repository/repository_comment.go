@@ -21,6 +21,32 @@ func NewCommentRepository(db *sql.DB) *CommentRepository {
 
 func (r *CommentRepository) Create(ctx context.Context, req model.CommentReq, postID int64) (model.Comment, error) {
 
+	if req.ParentID != nil {
+		var exists bool
+
+		err := r.db.QueryRowContext(
+			ctx,
+			`SELECT EXISTS (
+		SELECT 1 
+		FROM comments
+		WHERE id = ? 
+			AND post_id = ? 
+		)
+		`,
+			*req.ParentID,
+			postID,
+		).Scan(&exists)
+
+		if err != nil {
+			return model.Comment{}, fmt.Errorf("%w: validate parent comment: %w", ErrDatabase, err)
+		}
+
+		if !exists {
+			return model.Comment{}, fmt.Errorf("%w: parent comment %d doesn't belong to post %d",
+				ErrNotFound, *req.ParentID, postID)
+		}
+	}
+
 	var comment model.Comment
 
 	var parentID sql.NullInt64
