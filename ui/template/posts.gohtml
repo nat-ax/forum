@@ -22,37 +22,39 @@
             <div class="filter-field">
                 <span id="posts-filter-label" class="filter-label">Posts</span>
                 <div class="filter-dropdown">
-                    <input type="hidden" name="scope" value="all" disabled>
+                    <input type="hidden" name="scope" value="{{.SelectedScope}}">
                     <button class="filter-trigger" type="button" role="combobox" aria-expanded="false"
-                        aria-haspopup="listbox" aria-controls="posts-options" aria-labelledby="posts-filter-label posts-filter-value" disabled title="Posts filtering is coming soon">
-                        <span id="posts-filter-value">All posts</span>
+                        aria-haspopup="listbox" aria-controls="posts-options" aria-labelledby="posts-filter-label posts-filter-value">
+                        <span id="posts-filter-value">{{if eq .SelectedScope "favorites"}}My favorites{{else if eq .SelectedScope "liked"}}My liked posts{{else if eq .SelectedScope "created"}}My created posts{{else}}All posts{{end}}</span>
                         <span class="dropdown-chevron" aria-hidden="true"></span>
                     </button>
                     <div id="posts-options" class="filter-options" role="listbox" aria-labelledby="posts-filter-label" hidden>
-                        <button type="button" role="option" data-value="all" aria-selected="true">All posts</button>
-                        <button type="button" role="option" data-value="created" aria-selected="false" disabled>My created posts · Sign in</button>
-                        <button type="button" role="option" data-value="liked" aria-selected="false" disabled>My liked posts · Sign in</button>
+                        <button type="button" role="option" data-value="all" aria-selected="{{eq .SelectedScope "all"}}">All posts</button>
+                        <button type="button" role="option" data-value="favorites" aria-selected="{{eq .SelectedScope "favorites"}}"{{if not .OwnerID}} disabled{{end}}>My favorites{{if not .OwnerID}} · Sign in{{end}}</button>
+                        <button type="button" role="option" data-value="created" aria-selected="{{eq .SelectedScope "created"}}"{{if not .OwnerID}} disabled{{end}}>My created posts{{if not .OwnerID}} · Sign in{{end}}</button>
+                        <button type="button" role="option" data-value="liked" aria-selected="{{eq .SelectedScope "liked"}}"{{if not .OwnerID}} disabled{{end}}>My liked posts{{if not .OwnerID}} · Sign in{{end}}</button>
                     </div>
                 </div>
             </div>
             <div class="filter-field">
                 <span id="sort-filter-label" class="filter-label">Sort by</span>
                 <div class="filter-dropdown">
-                    <input type="hidden" name="sort" value="{{if eq .SelectedSort "date-asc"}}date-asc{{else}}date-desc{{end}}">
+                    <input type="hidden" name="sort" value="{{if .SelectedSort}}{{.SelectedSort}}{{else}}date-desc{{end}}">
                     <button class="filter-trigger" type="button" role="combobox" aria-expanded="false"
                         aria-haspopup="listbox" aria-controls="sort-options" aria-labelledby="sort-filter-label sort-filter-value">
-                        <span id="sort-filter-value">{{if eq .SelectedSort "date-asc"}}Date · Oldest first{{else}}Date · Newest first{{end}}</span>
+                        <span id="sort-filter-value">{{if eq .SelectedSort "date-asc"}}Date · Oldest first{{else if eq .SelectedSort "rating-desc"}}Rating · High to low{{else if eq .SelectedSort "rating-asc"}}Rating · Low to high{{else}}Date · Newest first{{end}}</span>
                         <span class="dropdown-chevron" aria-hidden="true"></span>
                     </button>
                     <div id="sort-options" class="filter-options" role="listbox" aria-labelledby="sort-filter-label" hidden>
-                        <button type="button" role="option" data-value="date-desc" aria-selected="{{if eq .SelectedSort "date-asc"}}false{{else}}true{{end}}">Date · Newest first</button>
+                        <button type="button" role="option" data-value="date-desc" aria-selected="{{if or (eq .SelectedSort "date-desc") (not .SelectedSort)}}true{{else}}false{{end}}">Date · Newest first</button>
                         <button type="button" role="option" data-value="date-asc" aria-selected="{{if eq .SelectedSort "date-asc"}}true{{else}}false{{end}}">Date · Oldest first</button>
-                        <button type="button" role="option" data-value="likes-desc" aria-selected="false" disabled>Likes · High to low</button>
-                        <button type="button" role="option" data-value="likes-asc" aria-selected="false" disabled>Likes · Low to high</button>
+                        <button type="button" role="option" data-value="rating-desc" aria-selected="{{if eq .SelectedSort "rating-desc"}}true{{else}}false{{end}}">Rating · High to low</button>
+                        <button type="button" role="option" data-value="rating-asc" aria-selected="{{if eq .SelectedSort "rating-asc"}}true{{else}}false{{end}}">Rating · Low to high</button>
                     </div>
                 </div>
             </div>
             <button class="filter-apply" type="submit">Apply</button>
+            <a class="filter-reset" href="/posts">Reset</a>
         </form>
 
         <section class="posts-section" aria-labelledby="posts-category-heading">
@@ -72,14 +74,14 @@
                         </div>
                         <div class="post-meta">
                             {{$votes := index $.PostVotes .ID}}
-                            <p class="post-stats">By — · — comments · {{$votes.Likes}} likes · {{$votes.Dislikes}} dislikes</p>
+                            <p class="post-stats">By {{if and .Author (gt .UserID 0)}}<a href="/user/{{.UserID}}">{{.Author}}</a>{{else if .Author}}{{.Author}}{{else}}—{{end}} · — comments · {{$votes.Likes}} likes · {{$votes.Dislikes}} dislikes</p>
                             <span class="post-date">
                                 created at <time datetime="{{.CreatedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{.CreatedAt.Format "Jan 2, 2006 15:04"}}</time>
                             </span>
                         </div>
                     </li>
                 {{else}}
-                    <li class="empty-state">No posts yet.</li>
+                    <li class="empty-state">{{if eq .SelectedScope "favorites"}}No favorite posts match this filter. Save a post using its heart button.{{else if eq .SelectedScope "liked"}}No liked posts match this filter. Like a post to see it here.{{else if eq .SelectedScope "created"}}No posts you created match this filter.{{else}}No posts yet.{{end}}</li>
                 {{end}}
             </ul>
         </section>

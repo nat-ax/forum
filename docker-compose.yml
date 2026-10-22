@@ -1,0 +1,14 @@
+services:
+  forum:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: forum
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      - PORT=8080
+      - DB_PATH=/app/db/forum.db
+    volumes:
+      - ./db:/app/db
+    restart: unless-stopped

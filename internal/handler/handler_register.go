@@ -6,8 +6,6 @@ import (
 	"forum/internal/service"
 	"log"
 	"net/http"
-
-	authhandlers "github.com/markusnieminen1/goauth/handlers"
 )
 
 type RegisterView struct {
@@ -18,11 +16,7 @@ type RegisterView struct {
 
 // HandleRegisterPage renders the registration page.
 func (h *Handler) HandleRegisterPage(w http.ResponseWriter, r *http.Request) {
-
-	var userID *int64
-	userID = authhandlers.UserID(r)
-
-	if userID != nil {
+	if h.requestOwnerID(r) != 0 {
 		http.Redirect(w, r, "/", http.StatusSeeOther)
 		return
 	}
@@ -32,6 +26,11 @@ func (h *Handler) HandleRegisterPage(w http.ResponseWriter, r *http.Request) {
 
 // HandleRegisterSubmit processes the registration form submission.
 func (h *Handler) HandleRegisterSubmit(w http.ResponseWriter, r *http.Request) {
+	if h.requestOwnerID(r) != 0 {
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+		return
+	}
+
 	if err := r.ParseForm(); err != nil {
 		h.RenderError(w, http.StatusBadRequest, "Invalid form data")
 		return
@@ -44,8 +43,8 @@ func (h *Handler) HandleRegisterSubmit(w http.ResponseWriter, r *http.Request) {
 	}
 
 	authCookies, err := h.service.User.Create(r.Context(), input)
-
 	if err != nil {
+		input.Password = ""
 		data := &RegisterView{Data: input}
 		switch {
 		case errors.Is(err, service.ErrInvalidEmail):
@@ -79,8 +78,12 @@ func (h *Handler) HandleRegisterSubmit(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	http.SetCookie(w, authCookies.AccessToken)
-	http.SetCookie(w, authCookies.RefreshToken)
+	if authCookies.AccessToken != nil {
+		http.SetCookie(w, authCookies.AccessToken)
+	}
+	if authCookies.RefreshToken != nil {
+		http.SetCookie(w, authCookies.RefreshToken)
+	}
 
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }

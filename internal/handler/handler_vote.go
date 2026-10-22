@@ -35,7 +35,7 @@ func (h *Handler) handleVote(w http.ResponseWriter, r *http.Request, comment boo
 		return
 	}
 	vote, _ := strconv.Atoi(values[0])
-	userID := postBaseData(r).OwnerID
+	userID := h.requestOwnerID(r)
 	postID, err := h.service.Vote.Toggle(r.Context(), userID, targetID, vote, comment)
 	if err != nil {
 		switch {

@@ -3,8 +3,20 @@
         <article class="post-detail">
             <header class="post-heading">
                 <h2 id="post-title">{{.Post.Title}}</h2>
+                <div class="post-detail-meta" aria-label="Post categories">
+                    {{range .Post.Categories}}
+                        <a class="post-category-tag" href="/posts?category={{.ID}}">{{.Name}}</a>
+                    {{else}}
+                        <span class="post-category-tag">Uncategorized</span>
+                    {{end}}
+                </div>
                 <a class="back-link" href="/posts">← All posts</a>
             </header>
+
+            <div class="post-meta">
+                <p class="post-stats">By {{if and .Post.Author (gt .Post.UserID 0)}}<a href="/user/{{.Post.UserID}}">{{.Post.Author}}</a>{{else if .Post.Author}}{{.Post.Author}}{{else}}—{{end}}</p>
+                <span class="post-date">created at <time datetime="{{.Post.CreatedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{.Post.CreatedAt.Format "Jan 2, 2006 15:04"}}</time></span>
+            </div>
 
             <div class="post-content-panel">
                 <p class="post-body">{{.Post.Content}}</p>
@@ -14,14 +26,18 @@
                     <button class="reaction-button" type="submit" name="vote" value="1" aria-pressed="{{eq .PostVotes.UserVote 1}}"{{if not .OwnerID}} disabled title="Sign in to vote"{{end}}>Like <span class="reaction-count">{{.PostVotes.Likes}}</span></button>
                     <button class="reaction-button" type="submit" name="vote" value="-1" aria-pressed="{{eq .PostVotes.UserVote -1}}"{{if not .OwnerID}} disabled title="Sign in to vote"{{end}}>Dislike <span class="reaction-count">{{.PostVotes.Dislikes}}</span></button>
                 </form>
-                <button class="reaction-button favorite-button" type="button" disabled aria-label="Add to favorites" title="Favorites are coming soon">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                        <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"></path>
-                    </svg>
-                </button>
+                <form class="favorite-form" action="/posts/{{.Post.ID}}/favorite" method="POST">
+                    <button class="reaction-button favorite-button" type="submit" aria-pressed="{{.IsFavorite}}"
+                        aria-label="{{if .IsFavorite}}Remove from favorites{{else}}Add to favorites{{end}}"
+                        title="{{if not .OwnerID}}Sign in to save favorites{{else if .IsFavorite}}Remove from favorites{{else}}Add to favorites{{end}}"{{if not .OwnerID}} disabled{{end}}>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="{{if .IsFavorite}}currentColor{{else}}none{{end}}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"></path>
+                        </svg>
+                    </button>
+                </form>
             </div>
             {{if not .OwnerID}}
-                <p class="vote-sign-in"><a href="/login">Sign in</a> to like or dislike posts and comments.</p>
+                <p class="vote-sign-in"><a href="/login">Sign in</a> to vote or save favorite posts.</p>
             {{end}}
 
             <section class="comments-panel" aria-labelledby="comments-title">
