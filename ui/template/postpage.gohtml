@@ -15,15 +15,16 @@
             </div>
         </div>
         {{if $view.OwnerID}}
-            <div class="reply-composer" id="reply-composer-{{$comment.ID}}" role="region" aria-labelledby="reply-label-{{$comment.ID}}" hidden>
+            <form class="reply-composer" id="reply-composer-{{$comment.ID}}" action="/posts/{{$view.Post.ID}}/comments" method="POST" aria-labelledby="reply-label-{{$comment.ID}}" hidden>
                 <label id="reply-label-{{$comment.ID}}" for="reply-text-{{$comment.ID}}">Your reply</label>
-                <textarea id="reply-text-{{$comment.ID}}" rows="3" placeholder="Write your reply…" maxlength="35000" aria-describedby="reply-hint-{{$comment.ID}}"></textarea>
+                <input type="hidden" name="parent_id" value="{{$comment.ID}}">
+                <textarea id="reply-text-{{$comment.ID}}" name="content" rows="3" placeholder="Write your reply…" maxlength="35000" aria-describedby="reply-hint-{{$comment.ID}}" required></textarea>
                 <div class="composer-footer">
-                    <p id="reply-hint-{{$comment.ID}}">Reply sending is coming soon.</p>
+                    <p id="reply-hint-{{$comment.ID}}">Reply to this comment.</p>
                     <button class="reaction-button reply-cancel" type="button">Cancel</button>
-                    <button class="comment-send" type="button" disabled title="Reply sending is coming soon">Send reply</button>
+                    <button class="comment-send" type="submit">Send reply</button>
                 </div>
-            </div>
+            </form>
         {{end}}
         {{if $comment.Replies}}
             <ul class="comment-replies" aria-label="Replies to comment {{$comment.ID}}">
@@ -88,14 +89,19 @@
                 </ul>
             </section>
 
-            <section class="comment-composer" aria-labelledby="comment-label">
+            <form class="comment-composer" action="/posts/{{.Post.ID}}/comments" method="POST" aria-labelledby="comment-label">
                 <label id="comment-label" for="comment-text">Join the conversation</label>
-                <textarea id="comment-text" name="comment" rows="3" placeholder="Write your comment…" maxlength="35000"></textarea>
+                <textarea id="comment-text" name="content" rows="3" placeholder="Write your comment…" maxlength="35000"{{if .OwnerID}} required{{else}} disabled{{end}}></textarea>
                 <div class="composer-footer">
-                    <p>Sign in to leave a comment.</p>
-                    <button class="comment-send" type="button" disabled title="Comment submission is coming soon">Send comment</button>
+                    {{if .OwnerID}}
+                        <p>Share your thoughts with the community.</p>
+                        <button class="comment-send" type="submit">Send comment</button>
+                    {{else}}
+                        <p><a href="/login">Sign in</a> to leave a comment.</p>
+                        <button class="comment-send" type="submit" disabled title="Sign in to leave a comment">Send comment</button>
+                    {{end}}
                 </div>
-            </section>
+            </form>
         </article>
     </section>
     <script src="/static/js/comment-replies.js" defer></script>
