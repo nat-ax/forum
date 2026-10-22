@@ -80,7 +80,7 @@ ui/
 1. **Clone the repository**:
 
    ```bash
-   git https://gitea.kood.tech/natkim/forum.git
+   git clone https://gitea.kood.tech/natkim/forum.git
    cd forum
    ```
 
