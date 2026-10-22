@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"fmt"
 	"forum/internal/database"
 	"forum/internal/handler"
@@ -85,6 +86,25 @@ func TestHomeAndPostsNavigation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+
+	ctx := context.Context(context.Background())
+
+	userEmail := "testaus@testi.fi"
+	UserPWD := "Testaus_!2"
+	Username := "testaus"
+
+	_, err = authApp.AccountService.Register(ctx, sharedmodels.RegisterInput{Email: userEmail, Password: UserPWD, Username: Username})
+
+	if err != nil && !strings.Contains(err.Error(), "Unique") {
+		t.Fatal(err)
+	}
+
+	fresh_cookies, err := authApp.AuthenticationService.Login(ctx, sharedmodels.LoginInput{Email: userEmail, Password: UserPWD})
+
+	if err != nil {
+		t.Fatal(err)
+	}
+
 	authConfig.ProtectedRouteRequestPerInterval = 10_000
 	svc := service.NewService(repository.NewRepository(db), authApp.AccountService)
 
@@ -95,15 +115,7 @@ func TestHomeAndPostsNavigation(t *testing.T) {
 	}
 	router := Router(h, authApp)
 
-	userCookies, err := authApp.AccountService.Register(t.Context(), sharedmodels.RegisterInput{
-		Username: "navuser",
-		Email:    "navuser@example.com",
-		Password: "Password123!",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	userProfileLink := fmt.Sprintf(`href="/user/%d"`, *userCookies.UserID)
+	userProfileLink := fmt.Sprintf(`href="/user/%d"`, int(*fresh_cookies.UserID))
 
 	cases := []struct {
 		path     string
@@ -156,11 +168,11 @@ func TestHomeAndPostsNavigation(t *testing.T) {
 	}
 
 	attachAuthCookies := func(req *http.Request) {
-		if userCookies.AccessToken != nil {
-			req.AddCookie(userCookies.AccessToken)
+		if fresh_cookies.AccessToken != nil {
+			req.AddCookie(fresh_cookies.AccessToken)
 		}
-		if userCookies.RefreshToken != nil {
-			req.AddCookie(userCookies.RefreshToken)
+		if fresh_cookies.RefreshToken != nil {
+			req.AddCookie(fresh_cookies.RefreshToken)
 		}
 	}
 

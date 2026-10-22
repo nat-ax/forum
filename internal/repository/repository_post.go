@@ -9,6 +9,11 @@ import (
 	"strings"
 )
 
+const (
+	MaxResultsPerPage     = 10
+	MaxResultsUserProfile = 50
+)
+
 type PostRepository struct {
 	db *sql.DB
 }
@@ -190,15 +195,16 @@ func (r *PostRepository) GetPostByID(ctx context.Context, id int64) (model.Post,
 
 }
 
-func (r *PostRepository) GetAllPosts(ctx context.Context, sortBy string) ([]model.Post, error) {
+func (r *PostRepository) GetAllPosts(ctx context.Context, sortBy string, pageOffset int64) ([]model.Post, error) {
 	return r.getPosts(ctx, `
 		SELECT p.id, COALESCE(p.user_id, 0), COALESCE(u.username, ''), p.title, p.content, p.created_at
 		FROM posts p
-		LEFT JOIN users u ON u.id = p.user_id `+postOrderByQueryClause(sortBy))
+		LEFT JOIN users u ON u.id = p.user_id
+		`+postOrderByQueryClause(sortBy)+resultsOffsetLimitClause(MaxResultsPerPage+1, pageOffset)) // +1 for pagination. If max 10, returns 11, there's another page.
 }
 
 // GetPostsByCategory returns each post linked to the category once.
-func (r *PostRepository) GetPostsByCategory(ctx context.Context, categoryID int64, sortBy string) ([]model.Post, error) {
+func (r *PostRepository) GetPostsByCategory(ctx context.Context, categoryID, pageOffset int64, sortBy string) ([]model.Post, error) {
 	return r.getPosts(ctx, `
 		SELECT p.id, COALESCE(p.user_id, 0), COALESCE(u.username, ''), p.title, p.content, p.created_at
 		FROM posts p
@@ -206,11 +212,22 @@ func (r *PostRepository) GetPostsByCategory(ctx context.Context, categoryID int6
 		WHERE EXISTS (
 			SELECT 1 FROM post_categories pc
 			WHERE pc.post_id = p.id AND pc.category_id = ?
-		) `+postOrderByQueryClause(sortBy), categoryID)
+		)
+		`+postOrderByQueryClause(sortBy)+resultsOffsetLimitClause(MaxResultsPerPage+1, pageOffset), categoryID) // +1 for pagination. If max 10, returns 11, there's another page.
 }
 
 // GetFavorites returns the user's saved posts, optionally restricted to a category.
-func (r *PostRepository) GetFavorites(ctx context.Context, userID, categoryID int64, sortBy string) ([]model.Post, error) {
+func (r *PostRepository) GetFavorites(ctx context.Context, userID, categoryID int64, sortBy string, pageOffset int64) ([]model.Post, error) {
+
+	var limitClause string
+
+	if pageOffset == -1 {
+		pageOffset = 0
+		limitClause = resultsOffsetLimitClause(MaxResultsUserProfile+1, pageOffset)
+	} else {
+		limitClause = resultsOffsetLimitClause(MaxResultsPerPage+1, pageOffset)
+	}
+
 	return r.getPosts(ctx, `
 		SELECT p.id, COALESCE(p.user_id, 0), COALESCE(u.username, ''), p.title, p.content, p.created_at
 		FROM posts p
@@ -221,11 +238,11 @@ func (r *PostRepository) GetFavorites(ctx context.Context, userID, categoryID in
 				SELECT 1 FROM post_categories pc
 				WHERE pc.post_id = p.id AND pc.category_id = ?
 			))
-		`+postOrderByQueryClause(sortBy), userID, categoryID, categoryID)
+		`+postOrderByQueryClause(sortBy)+limitClause, userID, categoryID, categoryID)
 }
 
 // GetLikedPosts returns posts the user currently likes, optionally restricted to a category.
-func (r *PostRepository) GetLikedPosts(ctx context.Context, userID, categoryID int64, sortBy string) ([]model.Post, error) {
+func (r *PostRepository) GetLikedPosts(ctx context.Context, userID, categoryID int64, sortBy string, pageOffset int64) ([]model.Post, error) {
 	return r.getPosts(ctx, `
 		SELECT p.id, COALESCE(p.user_id, 0), COALESCE(u.username, ''), p.title, p.content, p.created_at
 		FROM posts p
@@ -236,11 +253,11 @@ func (r *PostRepository) GetLikedPosts(ctx context.Context, userID, categoryID i
 				SELECT 1 FROM post_categories pc
 				WHERE pc.post_id = p.id AND pc.category_id = ?
 			))
-		`+postOrderByQueryClause(sortBy), userID, categoryID, categoryID)
+		`+postOrderByQueryClause(sortBy)+resultsOffsetLimitClause(MaxResultsPerPage+1, pageOffset), userID, categoryID, categoryID)
 }
 
 // GetPostsByUserID returns the user's posts, optionally restricted to a category and sorted.
-func (r *PostRepository) GetPostsByUserID(ctx context.Context, userID, categoryID int64, sortBy string) ([]model.Post, error) {
+func (r *PostRepository) GetPostsByUserID(ctx context.Context, userID, categoryID int64, sortBy string, pageOffset int64) ([]model.Post, error) {
 	return r.getPosts(ctx, `
 		SELECT p.id, COALESCE(p.user_id, 0), COALESCE(u.username, ''), p.title, p.content, p.created_at
 		FROM posts p
@@ -250,7 +267,7 @@ func (r *PostRepository) GetPostsByUserID(ctx context.Context, userID, categoryI
 				SELECT 1 FROM post_categories pc
 				WHERE pc.post_id = p.id AND pc.category_id = ?
 			))
-		`+postOrderByQueryClause(sortBy), userID, categoryID, categoryID)
+		`+postOrderByQueryClause(sortBy)+resultsOffsetLimitClause(MaxResultsPerPage+1, pageOffset), userID, categoryID, categoryID)
 }
 
 func (r *PostRepository) getPosts(ctx context.Context, query string, args ...any) ([]model.Post, error) {

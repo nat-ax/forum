@@ -3,9 +3,12 @@ package handler
 import (
 	"errors"
 	"forum/internal/model"
+	"forum/internal/repository"
 	"forum/internal/service"
 	"log"
+	"maps"
 	"net/http"
+	"net/url"
 	"strconv"
 )
 
@@ -17,6 +20,7 @@ type PostsView struct {
 	SelectedScope    string
 	Posts            []model.Post
 	PostVotes        map[int64]model.VoteSummary
+	Pagination       model.Pagination
 }
 
 type PostView struct {
@@ -54,6 +58,19 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 	baseData := h.baseData(r)
 
 	query := r.URL.Query()
+
+	var pageNum int64 = 1
+	if query.Has("page") {
+		n, err := strconv.ParseInt(query.Get("page"), 10, 64)
+		if err != nil || n < 1 || n > 100000 {
+			h.RenderError(w, http.StatusBadRequest, "Invalid page")
+			return
+		}
+		pageNum = n
+	}
+
+	pageOffset := (pageNum - 1) * repository.MaxResultsPerPage
+
 	var postID int64
 	if query.Has("id") {
 		id, err := strconv.ParseInt(query.Get("id"), 10, 64)
@@ -147,16 +164,26 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 
 	var posts []model.Post
 	if scope == "favorites" {
-		posts, err = h.service.Favorite.GetPosts(r.Context(), baseData.OwnerID, categoryID, sort)
+
+		posts, err = h.service.Favorite.GetPosts(r.Context(), baseData.OwnerID, categoryID, sort, pageOffset)
+
 	} else if scope == "liked" {
-		posts, err = h.service.Post.GetLiked(r.Context(), baseData.OwnerID, categoryID, sort)
+
+		posts, err = h.service.Post.GetLiked(r.Context(), baseData.OwnerID, categoryID, sort, pageOffset)
+
 	} else if scope == "created" {
-		posts, err = h.service.Post.GetCreated(r.Context(), baseData.OwnerID, categoryID, sort)
+
+		posts, err = h.service.Post.GetCreated(r.Context(), baseData.OwnerID, categoryID, sort, pageOffset)
+
 	} else if selectedCategory != nil {
-		posts, err = h.service.Post.GetByCategory(r.Context(), categoryID, sort)
+
+		posts, err = h.service.Post.GetByCategory(r.Context(), categoryID, pageOffset, sort)
+
 	} else {
-		posts, err = h.service.Post.GetAll(r.Context(), sort)
+
+		posts, err = h.service.Post.GetAll(r.Context(), sort, pageOffset)
 	}
+
 	if err != nil {
 		if scope == "favorites" {
 			h.renderFavoriteError(w, err)
@@ -165,11 +192,31 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
+
 	postVotes, err := h.service.Vote.PostSummaries(r.Context(), baseData.OwnerID, 0)
 	if err != nil {
 		h.renderPostsError(w, err)
 		return
 	}
+
+	hasNext := len(posts) > repository.MaxResultsPerPage
+
+	if hasNext {
+		posts = posts[:repository.MaxResultsPerPage]
+	}
+
+	pagination := model.Pagination{
+		PageNum:     pageNum,
+		HasPrevious: pageNum > 1,
+		HasNext:     hasNext,
+		PreviousURL: pageUrlEnd(query, pageNum-1),
+		NextURL:     pageUrlEnd(query, pageNum+1),
+	}
+	if len(posts) > 0 {
+		pagination.From = pageOffset + 1
+		pagination.To = pageOffset + int64(len(posts))
+	}
+
 	data := &PostsView{
 		BaseData:         baseData,
 		Categories:       categories,
@@ -178,9 +225,17 @@ func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 		SelectedScope:    scope,
 		Posts:            posts,
 		PostVotes:        postVotes,
+		Pagination:       pagination,
 	}
 
 	h.Render(w, http.StatusOK, "posts", data)
+}
+
+// Copies the current query and edits page num, another parameters stay the same
+func pageUrlEnd(q url.Values, page int64) string {
+	q = maps.Clone(q)
+	q.Set("page", strconv.FormatInt(page, 10))
+	return "/posts?" + q.Encode()
 }
 
 func (h *Handler) renderPostsError(w http.ResponseWriter, err error) {

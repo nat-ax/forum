@@ -86,5 +86,25 @@
             </ul>
         </section>
     </section>
+
+{{with .Pagination}}
+        <div class="filter-label">
+            {{if .HasPrevious}}
+                <a class="pagination" href="{{.PreviousURL}}" rel="prev" aria-label="Previous page">&lt;</a>
+            {{else}}
+                <span class="pagination" aria-disabled="true"> < </span>
+            {{end}}
+
+            <span id="pagination-label">
+          Page {{.PageNum}}{{if .To}} ({{.From}}–{{.To}}){{end}}
+      </span>
+
+            {{if .HasNext}}
+                <a class="pagination" href="{{.NextURL}}" rel="next" aria-label="Next page">&gt;</a>
+            {{else}}
+                <span class="pagination" aria-disabled="true"> > </span>
+            {{end}}
+        </div>
+{{end}}
     <script src="/static/js/filters.js" defer></script>
 {{end}}

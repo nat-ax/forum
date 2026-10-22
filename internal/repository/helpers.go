@@ -1,6 +1,9 @@
 package repository
 
-import "strings"
+import (
+	"fmt"
+	"strings"
+)
 
 func escapeLikeQuery(query string) string {
 	replacer := strings.NewReplacer(
@@ -37,4 +40,20 @@ func postOrderByQueryClause(sortBy string) string {
 	default:
 		return "ORDER BY p.created_at DESC, p.id DESC"
 	}
+}
+
+// OffsetLimitClause returns SQL for LIMIT and OFFSET that works with SQLITE.
+// The function uses sprintf to make the statement and takes only int64 number inputs.
+//
+//	"LIMIT ? OFFSET ?"
+func resultsOffsetLimitClause(limit, offset int64) string {
+	if limit < 0 || limit > 1000 {
+		limit = 11
+	}
+
+	if offset < 0 {
+		offset = 0
+	}
+
+	return fmt.Sprintf(" LIMIT %d OFFSET %d", limit, offset)
 }
