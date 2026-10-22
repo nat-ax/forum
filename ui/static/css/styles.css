@@ -762,10 +762,14 @@ button {
     padding: 7px 18px;
     border: 1px solid #18201940;
     border-radius: 5px;
-    background: #182019;
+    background: #18201980;
     color: var(--paper);
     font: 700 16px var(--nav);
     letter-spacing: 1px;
+}
+
+.filter-apply:hover {
+    background: #182019a6;
 }
 
 .filter-apply:disabled {
@@ -781,15 +785,15 @@ button {
     padding: 7px 18px;
     border: 1px solid #18201940;
     border-radius: 5px;
-    background: transparent;
-    color: var(--ink);
+    background: #18201980;
+    color: var(--paper);
     font: 700 16px var(--nav);
     letter-spacing: 1px;
     text-decoration: none;
 }
 
 .filter-reset:hover {
-    background: #1820190d;
+    background: #182019a6;
 }
 
 .filter-reset:focus-visible {
@@ -824,7 +828,7 @@ button {
     padding: 8px 18px;
     border: 1px solid #8e6b5e50;
     border-radius: 8px;
-    background: #18201980;
+    background: #986b5b95;
     color: var(--paper);
     font: 700 18px var(--nav);
     letter-spacing: 1px;
@@ -834,7 +838,7 @@ button {
 
 .create-post-link:hover {
     border-color: var(--clay);
-    background: #182019a6;
+    background: #7c5648a2;
 }
 
 .search-button:hover {
@@ -1331,7 +1335,8 @@ a.post-category-tag:hover {
 }
 
 .comments-panel h3,
-.comment-composer label {
+.comment-composer label,
+.reply-composer label {
     margin: 0 0 18px;
     font: 700 17px var(--nav);
     letter-spacing: 2px;
@@ -1353,6 +1358,13 @@ a.post-category-tag:hover {
     margin-top: 18px;
     padding-top: 18px;
     border-top: 1px solid #8e6b5e20;
+}
+
+.comment-replies {
+    list-style: none;
+    margin: 18px 0 0;
+    padding-left: clamp(16px, 4vw, 36px);
+    border-left: 2px solid #8e6b5e30;
 }
 
 .comment-body {
@@ -1384,11 +1396,13 @@ a.post-category-tag:hover {
     gap: 8px;
 }
 
-.comment-composer label {
+.comment-composer label,
+.reply-composer label {
     display: block;
 }
 
-.comment-composer textarea {
+.comment-composer textarea,
+.reply-composer textarea {
     display: block;
     width: 100%;
     min-height: 90px;
@@ -1400,6 +1414,27 @@ a.post-category-tag:hover {
     background: #f8f6f280;
     color: var(--ink);
     font: 18px/1.4 "Instrument Serif", Georgia, serif;
+}
+
+.reply-composer {
+    margin-top: 18px;
+    padding: 18px;
+    border: 1px solid #8e6b5e30;
+    border-radius: 12px;
+    background: #f8f6f280;
+}
+
+.reply-composer textarea:focus-visible {
+    outline: 2px solid var(--clay);
+    outline-offset: 2px;
+}
+
+.reply-composer .composer-footer {
+    justify-content: flex-end;
+}
+
+.reply-composer .composer-footer p {
+    margin-right: auto;
 }
 
 .comment-send,
@@ -1564,14 +1599,14 @@ a.post-category-tag:hover {
     padding: 12px 16px;
     border: 1px solid #8e6b5e60;
     border-radius: 6px;
-    background: #fffdf9e6;
+    background: #eac4c4;
     color: #794531;
     font: 14px/1.5 Arial, sans-serif;
 }
 
 .login-page .auth-error {
     border-color: #e9b4b4;
-    background: #fde8e8;
+    background: #ebc4c4;
     color: #8b3030;
 }
 

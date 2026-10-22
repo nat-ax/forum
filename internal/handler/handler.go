@@ -61,9 +61,13 @@ func loadTemplates() (map[string]*template.Template, error) {
 
 	tmpl := make(map[string]*template.Template)
 	var err error
+	funcs := template.FuncMap{
+		"commentCount": countComments,
+		"commentView":  newCommentTemplateData,
+	}
 
 	for _, name := range templateNames {
-		tmpl[name], err = template.ParseFiles(
+		tmpl[name], err = template.New("layout.gohtml").Funcs(funcs).ParseFiles(
 			"ui/template/layout.gohtml",
 			"ui/template/"+name+".gohtml",
 		)
