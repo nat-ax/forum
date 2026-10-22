@@ -1,7 +1,5 @@
 github.com/golang-jwt/jwt/v5 v5.3.1 h1:kYf81DTWFe7t+1VvL7eS+jKFVWaUnK9cB1qbwn63YCY=
 github.com/golang-jwt/jwt/v5 v5.3.1/go.mod h1:fxCRLWMO43lRc8nhHWY6LGqRcf+1gQWArsqaEUEa5bE=
-github.com/markusnieminen1/goauth v0.0.1 h1:AlI7ZxNsLppBYyQqrWePiDe0W6SFo9yiqAs2BfOZXUg=
-github.com/markusnieminen1/goauth v0.0.1/go.mod h1:+RFeJu0eP5UkB6gEAItIOcVpSFJbxOGjwJCSn6HJQxY=
 github.com/markusnieminen1/goauth v0.0.2 h1:oHPH48cLMWGLP57BNOWN2rZYc9ySv9LGdrqwHxjz3YQ=
 github.com/markusnieminen1/goauth v0.0.2/go.mod h1:+RFeJu0eP5UkB6gEAItIOcVpSFJbxOGjwJCSn6HJQxY=
 github.com/mattn/go-sqlite3 v1.14.52 h1:wVbm2Qnf4OXkqhBTSPuCRZDRnxfbVrrmiCEroVdog8U=
