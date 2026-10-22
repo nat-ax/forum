@@ -36,7 +36,7 @@ func (s *CommentService) Create(ctx context.Context, req model.CommentReq, postI
 	return comment, nil
 }
 
-func (s *CommentService) GetByPostID(ctx context.Context, postID int64) ([]model.Comment, error) {
+func (s *CommentService) GetByPostID(ctx context.Context, postID int64) ([]*model.Comment, error) {
 
 	if err := validateID(postID); err != nil {
 		return nil, fmt.Errorf("get comments by post id: %w", err)
@@ -50,7 +50,9 @@ func (s *CommentService) GetByPostID(ctx context.Context, postID int64) ([]model
 		return nil, fmt.Errorf("%w: get comments: %w", ErrInternal, err)
 	}
 
-	return comments, nil
+	commentTree := buildCommentTree(comments)
+
+	return commentTree, nil
 }
 
 func (s *CommentService) Patch(ctx context.Context, req model.CommentPatchReq, commentID int64) (model.Comment, error) {
@@ -85,4 +87,30 @@ func (s *CommentService) Delete(ctx context.Context, commentID int64) error {
 	}
 
 	return nil
+}
+
+func buildCommentTree(comments []model.Comment) []*model.Comment {
+
+	commentsByID := make(map[int64]*model.Comment, len(comments))
+
+	for i := range comments {
+		comments[i].Replies = make([]*model.Comment, 0)
+		commentsByID[comments[i].ID] = &comments[i]
+	}
+
+	commentTree := make([]*model.Comment, 0)
+	for i := range comments {
+		if comments[i].ParentID == nil {
+			commentTree = append(commentTree, &comments[i])
+			continue
+		}
+
+		parent, exist := commentsByID[*comments[i].ParentID]
+		if !exist {
+			continue
+		}
+		parent.Replies = append(parent.Replies, &comments[i])
+	}
+
+	return commentTree
 }

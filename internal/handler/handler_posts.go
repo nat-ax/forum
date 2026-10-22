@@ -22,7 +22,7 @@ type PostsView struct {
 type PostView struct {
 	BaseData
 	Post         model.Post
-	Comments     []model.Comment
+	Comments     []*model.Comment
 	PostVotes    model.VoteSummary
 	CommentVotes map[int64]model.VoteSummary
 	IsFavorite   bool
