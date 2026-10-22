@@ -2,9 +2,19 @@
     {{$comment := .Comment}}
     {{$view := .View}}
     <li class="comment-item" id="comment-{{$comment.ID}}">
+        <div class="comment-author-line">
+            {{if and $comment.Author (gt $comment.UserID 0)}}
+                <a class="comment-author" href="/user/{{$comment.UserID}}">{{$comment.Author}}</a>
+            {{else}}
+                <span class="comment-author">Anonymous</span>
+            {{end}}
+            {{if $comment.ParentID}}
+                <span class="comment-replying-to">replying to {{if $comment.ReplyToUsername}}@{{$comment.ReplyToUsername}}{{else}}a comment{{end}}</span>
+            {{end}}
+        </div>
         <p class="comment-body">{{$comment.Content}}</p>
         <div class="comment-footer">
-            <time datetime="{{$comment.CreatedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{$comment.CreatedAt.Format "02 Jan 2006"}}</time>
+            <time datetime="{{$comment.CreatedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{$comment.CreatedAt.Format "Jan 2, 2006 15:04"}}</time>
             <div class="comment-reactions" role="group" aria-label="Comment reactions">
                 {{$votes := index $view.CommentVotes $comment.ID}}
                 <form class="vote-form" action="/comments/{{$comment.ID}}/vote" method="POST">

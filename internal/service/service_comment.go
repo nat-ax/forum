@@ -25,6 +25,9 @@ func (s *CommentService) Create(ctx context.Context, req model.CommentReq, postI
 	if err := validateID(postID); err != nil {
 		return model.Comment{}, fmt.Errorf("create comment with post id: %w", err)
 	}
+	if err := validateID(req.UserID); err != nil {
+		return model.Comment{}, fmt.Errorf("create comment with user id: %w", err)
+	}
 	if req.ParentID != nil {
 		if err := validateID(*req.ParentID); err != nil {
 			return model.Comment{}, fmt.Errorf("create comment with parent id: %w", err)
@@ -119,6 +122,7 @@ func buildCommentTree(comments []model.Comment) []*model.Comment {
 		if !exist {
 			continue
 		}
+		comments[i].ReplyToUsername = parent.Author
 		parent.Replies = append(parent.Replies, &comments[i])
 	}
 

@@ -54,17 +54,19 @@ func (r *CommentRepository) Create(ctx context.Context, req model.CommentReq, po
 	row := r.db.QueryRowContext(
 		ctx,
 		`
-	INSERT INTO comments (post_id, parent_id, content)
-	VALUES (?, ?, ?)
-	RETURNING id, post_id, parent_id, content, created_at
+	INSERT INTO comments (post_id, user_id, parent_id, content)
+	VALUES (?, ?, ?, ?)
+	RETURNING id, post_id, COALESCE(user_id, 0), parent_id, content, created_at
 	`,
 		postID,
+		req.UserID,
 		req.ParentID,
 		req.Content,
 	)
 	if err := row.Scan(
 		&comment.ID,
 		&comment.PostID,
+		&comment.UserID,
 		&parentID,
 		&comment.Content,
 		&comment.CreatedAt,
@@ -86,10 +88,12 @@ func (r *CommentRepository) GetByPostID(ctx context.Context, postID int64) ([]mo
 	rows, err := r.db.QueryContext(
 		ctx,
 		`
-	SELECT id, post_id, parent_id, content, created_at
-	FROM comments
-	WHERE post_id = ? 
-	ORDER BY created_at ASC, id ASC
+	SELECT c.id, c.post_id, COALESCE(c.user_id, 0), COALESCE(u.username, ''),
+		c.parent_id, c.content, c.created_at
+	FROM comments c
+	LEFT JOIN users u ON u.id = c.user_id
+	WHERE c.post_id = ?
+	ORDER BY c.created_at ASC, c.id ASC
 	`, postID)
 
 	if err != nil {
@@ -104,6 +108,8 @@ func (r *CommentRepository) GetByPostID(ctx context.Context, postID int64) ([]mo
 		if err := rows.Scan(
 			&comment.ID,
 			&comment.PostID,
+			&comment.UserID,
+			&comment.Author,
 			&parentID,
 			&comment.Content,
 			&comment.CreatedAt,

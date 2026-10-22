@@ -1367,6 +1367,24 @@ a.post-category-tag:hover {
     border-left: 2px solid #8e6b5e30;
 }
 
+.comment-author-line {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 6px;
+    font: 700 13px/1.4 Arial, sans-serif;
+}
+
+.comment-author {
+    color: var(--ink);
+}
+
+.comment-replying-to {
+    color: #726e63;
+    font-weight: 400;
+}
+
 .comment-body {
     margin: 0 0 12px;
     font: 18px/1.5 "Instrument Serif", Georgia, serif;

@@ -33,7 +33,10 @@ func (h *Handler) HandleCreateComment(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	input := model.CommentReq{Content: r.PostFormValue("content")}
+	input := model.CommentReq{
+		Content: r.PostFormValue("content"),
+		UserID:  h.requestOwnerID(r),
+	}
 	if parentValue := r.PostFormValue("parent_id"); parentValue != "" {
 		parentID, err := strconv.ParseInt(parentValue, 10, 64)
 		if err != nil || parentID <= 0 {
