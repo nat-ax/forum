@@ -30,7 +30,6 @@ func (h *Handler) HandleLoginPage(w http.ResponseWriter, r *http.Request) {
 
 // HandleLoginSubmit processes the login form submission.
 func (h *Handler) HandleLoginSubmit(w http.ResponseWriter, r *http.Request) {
-
 	if err := r.ParseForm(); err != nil {
 		h.RenderError(w, http.StatusBadRequest, "Invalid form data")
 		return

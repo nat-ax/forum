@@ -11,6 +11,8 @@ type HomeView struct {
 	Categories []model.Category
 }
 
+// HandleHome fetches all available categories and renders the forum homepage.
+// If category retrieval fails, it logs the error and returns a 500 Internal Server Error.
 func (h *Handler) HandleHome(w http.ResponseWriter, r *http.Request) {
 	categories, err := h.service.Category.GetAll(r.Context())
 	if err != nil {
