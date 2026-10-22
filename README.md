@@ -6,41 +6,39 @@ Authors: [Natalia Kim](https://gitea.kood.tech/natkim), [Daniel Fiander](https:/
 
 ## Features
 
-### Authentication & User Accounts
+### Core Features
 
-- **Registration**: Account creation with validation.
-- **Session Management**: Cookie-based authentication with secure session tokens via [goauth](https://github.com/markusnieminen1/goauth/tree/developing).
-- **User Profiles**: Profile pages showcasing user registration info and all authored posts.
+- **Authentication & User Accounts**:
+  - Secure registration with input format validation.
+  - Login and session management via [goauth](https://github.com/markusnieminen1/goauth/tree/developing).
+- **Posts & Categorization**:
+  - Create posts with titles, content, and multi-category tagging.
+  - 5 literary discussion categories: _Book_, _Genre_, _In-depth Analysis_, _Character Study_, and _Author Interview_.
+- **Comments & Threads**:
+  - Authenticated users can participate in discussions by leaving comments on any post and comment.
+- **Voting System**:
+  - Cast likes (+1) or dislikes (-1) on both posts and comments.
+- **Filtering**:
+  - Filter by category theme.
+  - Filter by user activity scopes: _All posts_, _My created posts_, and _My liked posts_.
+- **Dockerization**:
+  - Containerized environment orchestrated via Docker Compose.
 
-### Posts & Categorization
+### Bonus Features
 
-- **Discussion Threads**: Create discussion posts with title, content, and multi-category tagging.
-- **Categories**: Discussions under the themes: _Book_, _Genre_, _In-depth Analysis_, _Character Study_, _Author Interview_.
-
-### Comments & Discussions
-
-- **Threaded Replies**: Engage in discussions by leaving comments on any post or comment.
-
-### Voting (Likes, Dislikes)
-
-- **Mutual Exclusivity**: Cast a like (+1) or dislike (-1) on posts and comments. Voting again toggles or changes your reaction.
-
-### Filtering, Sorting & Search
-
-- **Filter by Scope**:
-  - **All posts**: Browse the entire community feed.
-  - **My created posts**: View posts created by your account.
-  - **My liked posts**: Filter posts you have upvoted.
-  - **My favorites**: View bookmarked posts.
-- **Filter by Category**: Narrow posts down to any specific discussion theme.
-- **Sorting**:
-  - **Date**: Newest first or Oldest first.
-  - **Rating**: Highest net rating or Lowest net rating.
-- **Keyword Search**: Search across post titles and authors.
-
-### Bookmarks (Favorites)
-
-- Save any post to your personal favorites.
+- **Sorting**
+- Sort posts by date (Newest / Oldest) or community rating (Highest / Lowest net score).
+- **Favorites / Bookmarks**:
+  - One-click heart toggle on post to save it to personal bookmarks.
+  - Dedicated `My favorites` filter scope to browse all bookmarked posts.
+- **User Profiles & Personal Dashboard**:
+  - **Public Profile**: View any member's registration date and authored posts.
+  - **Owner Dashboard**: When viewing your own profile, access a private management dashboard with an overview of created posts, a preview of saved favorites.
+- **Search**:
+  - Search interface to quickly find posts by title keywords.
+- **Advanced Security**:
+  - **Bcrypt Password Hashing**: Passwords encrypted with `bcrypt` (`golang.org/x/crypto/bcrypt`).
+  - **UUID Session Tokens**: Secure UUID tokens for session lifecycle management.
 
 ## Tech Stack & Architecture
 
