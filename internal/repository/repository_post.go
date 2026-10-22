@@ -5,8 +5,8 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"strings"
 	"forum/internal/model"
+	"strings"
 )
 
 type PostRepository struct {
