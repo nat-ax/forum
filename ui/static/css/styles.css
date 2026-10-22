@@ -1360,6 +1360,13 @@ a.post-category-tag:hover {
     border-top: 1px solid #8e6b5e20;
 }
 
+.comment-replies {
+    list-style: none;
+    margin: 18px 0 0;
+    padding-left: clamp(16px, 4vw, 36px);
+    border-left: 2px solid #8e6b5e30;
+}
+
 .comment-body {
     margin: 0 0 12px;
     font: 18px/1.5 "Instrument Serif", Georgia, serif;

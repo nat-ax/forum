@@ -28,6 +28,27 @@ type PostView struct {
 	IsFavorite   bool
 }
 
+type commentTemplateData struct {
+	Comment *model.Comment
+	View    *PostView
+}
+
+func newCommentTemplateData(comment *model.Comment, view *PostView) commentTemplateData {
+	return commentTemplateData{Comment: comment, View: view}
+}
+
+func countComments(comments []*model.Comment) int {
+	total := 0
+	for _, comment := range comments {
+		if comment == nil {
+			continue
+		}
+		total++
+		total += countComments(comment.Replies)
+	}
+	return total
+}
+
 // HandlePosts renders a post detail when an ID is provided, or the posts list.
 func (h *Handler) HandlePosts(w http.ResponseWriter, r *http.Request) {
 	baseData := h.baseData(r)

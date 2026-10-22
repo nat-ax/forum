@@ -1,3 +1,40 @@
+{{define "comment"}}
+    {{$comment := .Comment}}
+    {{$view := .View}}
+    <li class="comment-item" id="comment-{{$comment.ID}}">
+        <p class="comment-body">{{$comment.Content}}</p>
+        <div class="comment-footer">
+            <time datetime="{{$comment.CreatedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{$comment.CreatedAt.Format "02 Jan 2006"}}</time>
+            <div class="comment-reactions" role="group" aria-label="Comment reactions">
+                {{$votes := index $view.CommentVotes $comment.ID}}
+                <form class="vote-form" action="/comments/{{$comment.ID}}/vote" method="POST">
+                    <button class="reaction-button" type="submit" name="vote" value="1" aria-pressed="{{eq $votes.UserVote 1}}"{{if not $view.OwnerID}} disabled title="Sign in to vote"{{end}}>Like <span class="reaction-count">{{$votes.Likes}}</span></button>
+                    <button class="reaction-button" type="submit" name="vote" value="-1" aria-pressed="{{eq $votes.UserVote -1}}"{{if not $view.OwnerID}} disabled title="Sign in to vote"{{end}}>Dislike <span class="reaction-count">{{$votes.Dislikes}}</span></button>
+                </form>
+                <button class="reaction-button reply-toggle" type="button" aria-controls="reply-composer-{{$comment.ID}}" aria-expanded="false"{{if not $view.OwnerID}} disabled title="Sign in to reply"{{end}}>Reply</button>
+            </div>
+        </div>
+        {{if $view.OwnerID}}
+            <div class="reply-composer" id="reply-composer-{{$comment.ID}}" role="region" aria-labelledby="reply-label-{{$comment.ID}}" hidden>
+                <label id="reply-label-{{$comment.ID}}" for="reply-text-{{$comment.ID}}">Your reply</label>
+                <textarea id="reply-text-{{$comment.ID}}" rows="3" placeholder="Write your reply…" maxlength="35000" aria-describedby="reply-hint-{{$comment.ID}}"></textarea>
+                <div class="composer-footer">
+                    <p id="reply-hint-{{$comment.ID}}">Reply sending is coming soon.</p>
+                    <button class="reaction-button reply-cancel" type="button">Cancel</button>
+                    <button class="comment-send" type="button" disabled title="Reply sending is coming soon">Send reply</button>
+                </div>
+            </div>
+        {{end}}
+        {{if $comment.Replies}}
+            <ul class="comment-replies" aria-label="Replies to comment {{$comment.ID}}">
+                {{range $comment.Replies}}
+                    {{template "comment" (commentView . $view)}}
+                {{end}}
+            </ul>
+        {{end}}
+    </li>
+{{end}}
+
 {{define "content"}}
     <section class="posts-page" aria-labelledby="post-title">
         <article class="post-detail">
@@ -41,34 +78,10 @@
             {{end}}
 
             <section class="comments-panel" aria-labelledby="comments-title">
-                <h3 id="comments-title">Comments <span class="comment-count">{{len .Comments}}</span></h3>
+                <h3 id="comments-title">Comments <span class="comment-count">{{commentCount .Comments}}</span></h3>
                 <ul class="comments-list">
                     {{range .Comments}}
-                        <li class="comment-item" id="comment-{{.ID}}">
-                            <p class="comment-body">{{.Content}}</p>
-                            <div class="comment-footer">
-                                <time datetime="{{.CreatedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{.CreatedAt.Format "02 Jan 2006"}}</time>
-                                <div class="comment-reactions" role="group" aria-label="Comment reactions">
-                                    {{$votes := index $.CommentVotes .ID}}
-                                    <form class="vote-form" action="/comments/{{.ID}}/vote" method="POST">
-                                        <button class="reaction-button" type="submit" name="vote" value="1" aria-pressed="{{eq $votes.UserVote 1}}"{{if not $.OwnerID}} disabled title="Sign in to vote"{{end}}>Like <span class="reaction-count">{{$votes.Likes}}</span></button>
-                                        <button class="reaction-button" type="submit" name="vote" value="-1" aria-pressed="{{eq $votes.UserVote -1}}"{{if not $.OwnerID}} disabled title="Sign in to vote"{{end}}>Dislike <span class="reaction-count">{{$votes.Dislikes}}</span></button>
-                                    </form>
-                                    <button class="reaction-button reply-toggle" type="button" aria-controls="reply-composer-{{.ID}}" aria-expanded="false"{{if not $.OwnerID}} disabled title="Sign in to reply"{{end}}>Reply</button>
-                                </div>
-                            </div>
-                            {{if $.OwnerID}}
-                                <div class="reply-composer" id="reply-composer-{{.ID}}" role="region" aria-labelledby="reply-label-{{.ID}}" hidden>
-                                    <label id="reply-label-{{.ID}}" for="reply-text-{{.ID}}">Your reply</label>
-                                    <textarea id="reply-text-{{.ID}}" rows="3" placeholder="Write your reply…" maxlength="35000" aria-describedby="reply-hint-{{.ID}}"></textarea>
-                                    <div class="composer-footer">
-                                        <p id="reply-hint-{{.ID}}">Reply sending is coming soon.</p>
-                                        <button class="reaction-button reply-cancel" type="button">Cancel</button>
-                                        <button class="comment-send" type="button" disabled title="Reply sending is coming soon">Send reply</button>
-                                    </div>
-                                </div>
-                            {{end}}
-                        </li>
+                        {{template "comment" (commentView . $)}}
                     {{else}}
                         <li class="empty-state">No comments yet. Start the conversation.</li>
                     {{end}}
