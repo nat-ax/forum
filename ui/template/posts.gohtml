@@ -74,7 +74,7 @@
                         </div>
                         <div class="post-meta">
                             {{$votes := index $.PostVotes .ID}}
-                            <p class="post-stats">By {{if and .Author (gt .UserID 0)}}<a href="/user/{{.UserID}}">{{.Author}}</a>{{else if .Author}}{{.Author}}{{else}}—{{end}} · — comments · {{$votes.Likes}} likes · {{$votes.Dislikes}} dislikes</p>
+                            <p class="post-stats">By {{if and .Author (gt .UserID 0)}}<a href="/user/{{.UserID}}">{{.Author}}</a>{{else if .Author}}{{.Author}}{{else}}—{{end}} · {{.CommentCount}} comments · {{$votes.Likes}} likes · {{$votes.Dislikes}} dislikes</p>
                             <span class="post-date">
                                 created at <time datetime="{{.CreatedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{.CreatedAt.Format "Jan 2, 2006 15:04"}}</time>
                             </span>
