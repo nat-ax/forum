@@ -108,6 +108,7 @@ button {
     padding: 0;
     background: none;
     color: inherit;
+    cursor: pointer;
 }
 
 .primary-nav button:disabled,
@@ -116,7 +117,8 @@ button {
     cursor: not-allowed;
 }
 
-.primary-nav a:hover {
+.primary-nav a:hover,
+.primary-nav button:hover {
     color: var(--clay);
 }
 
