@@ -30,8 +30,12 @@
                     <a href="/posts">Posts</a>
                     {{if .OwnerID}}
                     <a href="/user/{{.OwnerID}}">Profile</a>
+                    <form action="/logout" method="POST">
+                        <button type="submit">Logout</button>
+                    </form>
                     {{else}}
                     <a href="/login">Login</a>
+                    <a href="/register">Register</a>
                     {{end}}
                 </nav>
                 <a

@@ -198,7 +198,8 @@ func (r *PostRepository) GetPostByID(ctx context.Context, id int64) (model.Post,
 
 func (r *PostRepository) GetAllPosts(ctx context.Context, sortBy string, pageOffset int64) ([]model.Post, error) {
 	return r.getPosts(ctx, `
-		SELECT p.id, COALESCE(p.user_id, 0), COALESCE(u.username, ''), p.title, p.content, p.created_at
+		SELECT p.id, COALESCE(p.user_id, 0), COALESCE(u.username, ''), p.title, p.content, p.created_at,
+			(SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id)
 		FROM posts p
 		LEFT JOIN users u ON u.id = p.user_id
 		`+postOrderByQueryClause(sortBy)+resultsOffsetLimitClause(MaxResultsPerPage+1, pageOffset)) // +1 for pagination. If max 10, returns 11, there's another page.
@@ -207,7 +208,8 @@ func (r *PostRepository) GetAllPosts(ctx context.Context, sortBy string, pageOff
 // GetPostsByCategory returns each post linked to the category once.
 func (r *PostRepository) GetPostsByCategory(ctx context.Context, categoryID, pageOffset int64, sortBy string) ([]model.Post, error) {
 	return r.getPosts(ctx, `
-		SELECT p.id, COALESCE(p.user_id, 0), COALESCE(u.username, ''), p.title, p.content, p.created_at
+		SELECT p.id, COALESCE(p.user_id, 0), COALESCE(u.username, ''), p.title, p.content, p.created_at,
+			(SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id)
 		FROM posts p
 		LEFT JOIN users u ON u.id = p.user_id
 		WHERE EXISTS (
@@ -230,7 +232,8 @@ func (r *PostRepository) GetFavorites(ctx context.Context, userID, categoryID in
 	}
 
 	return r.getPosts(ctx, `
-		SELECT p.id, COALESCE(p.user_id, 0), COALESCE(u.username, ''), p.title, p.content, p.created_at
+		SELECT p.id, COALESCE(p.user_id, 0), COALESCE(u.username, ''), p.title, p.content, p.created_at,
+			(SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id)
 		FROM posts p
 		LEFT JOIN users u ON u.id = p.user_id
 		JOIN post_favorites f ON f.post_id = p.id
@@ -245,7 +248,8 @@ func (r *PostRepository) GetFavorites(ctx context.Context, userID, categoryID in
 // GetLikedPosts returns posts the user currently likes, optionally restricted to a category.
 func (r *PostRepository) GetLikedPosts(ctx context.Context, userID, categoryID int64, sortBy string, pageOffset int64) ([]model.Post, error) {
 	return r.getPosts(ctx, `
-		SELECT p.id, COALESCE(p.user_id, 0), COALESCE(u.username, ''), p.title, p.content, p.created_at
+		SELECT p.id, COALESCE(p.user_id, 0), COALESCE(u.username, ''), p.title, p.content, p.created_at,
+			(SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id)
 		FROM posts p
 		LEFT JOIN users u ON u.id = p.user_id
 		JOIN post_votes pv ON pv.post_id = p.id
@@ -260,7 +264,8 @@ func (r *PostRepository) GetLikedPosts(ctx context.Context, userID, categoryID i
 // GetPostsByUserID returns the user's posts, optionally restricted to a category and sorted.
 func (r *PostRepository) GetPostsByUserID(ctx context.Context, userID, categoryID int64, sortBy string, pageOffset int64) ([]model.Post, error) {
 	return r.getPosts(ctx, `
-		SELECT p.id, COALESCE(p.user_id, 0), COALESCE(u.username, ''), p.title, p.content, p.created_at
+		SELECT p.id, COALESCE(p.user_id, 0), COALESCE(u.username, ''), p.title, p.content, p.created_at,
+			(SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id)
 		FROM posts p
 		LEFT JOIN users u ON u.id = p.user_id
 		WHERE p.user_id = ?
@@ -292,6 +297,7 @@ func (r *PostRepository) getPosts(ctx context.Context, query string, args ...any
 			&post.Title,
 			&post.Content,
 			&post.CreatedAt,
+			&post.CommentCount,
 		)
 
 		if err != nil {

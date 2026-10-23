@@ -3,13 +3,14 @@ package model
 import "time"
 
 type Post struct {
-	ID         int64
-	UserID     int64
-	Author     string
-	Title      string
-	Content    string
-	CreatedAt  time.Time
-	Categories []Category
+	ID           int64
+	UserID       int64
+	Author       string
+	Title        string
+	Content      string
+	CreatedAt    time.Time
+	CommentCount int64
+	Categories   []Category
 }
 
 type PostReq struct {
